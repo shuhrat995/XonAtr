@@ -1,0 +1,569 @@
+[
+ {
+  "id": "p0001",
+  "sku": "XA-BVG-TYGAR",
+  "slug": "le-gemme-tygar-extrait-bvlgari",
+  "name": "Le Gemme Tygar Extrait Bvlgari",
+  "family": "Sharqona & Oud",
+  "familyKey": "oud",
+  "gender": "Unisex",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 20000
+   },
+   {
+    "ml": 100,
+    "price": 25000
+   }
+  ],
+  "price": 25000,
+  "cost": 15000,
+  "stock": 19,
+  "image": "/images/products/img/Dropped_Image.png",
+  "notesImage": "/images/products/img/Dropped_Image_(2).png",
+  "notes": {
+   "top": [
+    "Greyfurt",
+    "Sitrus"
+   ],
+   "mid": [
+    "Kulrang Ambra"
+   ],
+   "base": [
+    "Ambra",
+    "Peru Balsami"
+   ]
+  },
+  "description": "Bvlgari Le Gemme Tygar Extrait — sitrus yorqinligi va issiq ambraning hashamatli uyg'unligi. Kunduzgi va kechki chiqishlar uchun ideal.",
+  "rating": 4.4,
+  "reviews": 521,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-22T16:00:00Z"
+ },
+ {
+  "id": "p0002",
+  "sku": "XA-EXN-HEDONIST",
+  "slug": "the-hedonist",
+  "name": "Ex Nihilo The Hedonist",
+  "family": "Qahrabo & Yog'och",
+  "familyKey": "woody",
+  "gender": "Unisex",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 14000
+   },
+   {
+    "ml": 100,
+    "price": 22000
+   }
+  ],
+  "price": 22000,
+  "cost": 13000,
+  "stock": 15,
+  "image": "/images/products/img/Dropped_Image_(3).png",
+  "notesImage": "/images/products/img/Dropped_Image_(4).png",
+  "notes": {
+   "top": [
+    "Greyfurt",
+    "Imbir",
+    "Bergamot"
+   ],
+   "mid": [
+    "Akigalawood",
+    "Lichi"
+   ],
+   "base": [
+    "Kedr"
+   ]
+  },
+  "description": "Ex Nihilo The Hedonist — yangi ziravorlar, lichi va akigalawoodning zamonaviy, tetik va chuqur kompozitsiyasi.",
+  "rating": 4.4,
+  "reviews": 1219,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-22T16:00:00Z"
+ },
+ {
+  "id": "p0003",
+  "sku": "XA-XER-TORINO21",
+  "slug": "torino21",
+  "name": "Torino21 Xerjoff",
+  "family": "Unisex Fresh",
+  "familyKey": "fresh",
+  "gender": "Unisex",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 12000
+   },
+   {
+    "ml": 100,
+    "price": 18000
+   }
+  ],
+  "price": 18000,
+  "cost": 11000,
+  "stock": 25,
+  "image": "/images/products/img/Dropped_Image_(6).png",
+  "notesImage": "/images/products/img/Dropped_Image_(5).png",
+  "notes": {
+   "top": [
+    "Yalpiz",
+    "Limon",
+    "Rayhon"
+   ],
+   "mid": [
+    "Qora smorodina",
+    "Lavanda"
+   ],
+   "base": [
+    "Musk"
+   ]
+  },
+  "description": "Torino21 Xerjoff — yalpiz, limon va rayhonning tetiklantiruvchi uyg'unligi. Issiq kunlar va faol hayot tarzi uchun.",
+  "rating": 4.4,
+  "reviews": 9132,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-22T16:00:00Z"
+ },
+ {
+  "id": "p0004",
+  "sku": "XA-JPG-LEMALE",
+  "slug": "le-male-le-parfum",
+  "name": "Jean Paul Gaultier Le Male Le Parfum",
+  "family": "Sharqona & Oud",
+  "familyKey": "oud",
+  "gender": "Erkaklar",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 10000
+   },
+   {
+    "ml": 100,
+    "price": 15000
+   }
+  ],
+  "price": 15000,
+  "cost": 9000,
+  "stock": 30,
+  "image": "/images/products/img/Dropped_Image_(8).png",
+  "notesImage": "/images/products/img/Dropped_Image_(7).png",
+  "notes": {
+   "top": [
+    "Kardamon",
+    "Lavanda"
+   ],
+   "mid": [
+    "Iris",
+    "Sharqona notalar"
+   ],
+   "base": [
+    "Vanil",
+    "Yog'och notalar"
+   ]
+  },
+  "description": "Jean Paul Gaultier Le Male Le Parfum — kardamon, lavanda va vanilning erkaklar uchun klassik va jozibali uyg'unligi.",
+  "rating": 4.6,
+  "reviews": 30002,
+  "badge": "Bestseller",
+  "status": "faol",
+  "createdAt": "2026-11-22T16:00:00Z"
+ },
+ {
+  "id": "p0005",
+  "sku": "XA-YSL-OPIUM",
+  "slug": "black-opium",
+  "name": "YSL Black Opium",
+  "family": "Niche Gourman",
+  "familyKey": "gourmand",
+  "gender": "Ayollar",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 11000
+   },
+   {
+    "ml": 100,
+    "price": 17000
+   }
+  ],
+  "price": 17000,
+  "cost": 10000,
+  "stock": 18,
+  "image": "/images/products/img/Dropped_Image_(10).png",
+  "notesImage": "/images/products/img/Dropped_Image_(9).png",
+  "notes": {
+   "top": [
+    "Nok",
+    "Pushti qalampir"
+   ],
+   "mid": [
+    "Yasmin",
+    "Kofe"
+   ],
+   "base": [
+    "Vanil",
+    "Pachuli"
+   ]
+  },
+  "description": "YSL Black Opium — qahva, vanil va yasminning jasur va sehrli uyg'unligi. Kechki chiqishlar uchun ideal.",
+  "rating": 3.9,
+  "reviews": 35594,
+  "badge": "Bestseller",
+  "status": "faol",
+  "createdAt": "2026-11-22T16:00:00Z"
+ },
+ {
+  "id": "p0006",
+  "sku": "XA-LAC-FEMME",
+  "slug": "lacoste-pour-femme",
+  "name": "Lacoste Pour Femme",
+  "family": "Gulli & Sitrus",
+  "familyKey": "floral",
+  "gender": "Ayollar",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 7000
+   },
+   {
+    "ml": 100,
+    "price": 11000
+   }
+  ],
+  "price": 11000,
+  "cost": 7000,
+  "stock": 22,
+  "image": "/images/products/img/Dropped_Image_(12).png",
+  "notesImage": "/images/products/img/Dropped_Image_(11).png",
+  "notes": {
+   "top": [
+    "Freziya",
+    "Qalampir"
+   ],
+   "mid": [
+    "Binafsha",
+    "Heliotrop"
+   ],
+   "base": [
+    "Zamsha",
+    "Sandal"
+   ]
+  },
+  "description": "Lacoste Pour Femme — freziya, binafsha va zamshning nafis va ayollarga xos uyg'unligi.",
+  "rating": 4,
+  "reviews": 10423,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-22T16:00:00Z"
+ },
+ {
+  "id": "p0007",
+  "sku": "XA-ESS-IMPERIAL",
+  "slug": "bois-imperial",
+  "name": "Bois Impérial",
+  "family": "Qahrabo & Yog'och",
+  "familyKey": "woody",
+  "gender": "Unisex",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 11000
+   },
+   {
+    "ml": 100,
+    "price": 17000
+   }
+  ],
+  "price": 17000,
+  "cost": 10000,
+  "stock": 12,
+  "image": "/images/products/img/Dropped_Image_(14).png",
+  "notesImage": "/images/products/img/Dropped_Image_(13).png",
+  "notes": {
+   "top": [
+    "Rayhon",
+    "Timur qalampiri"
+   ],
+   "mid": [
+    "Akigalawood",
+    "Yog'och notalar"
+   ],
+   "base": [
+    "Vetiver",
+    "Ambroxan"
+   ]
+  },
+  "description": "Bois Impérial Essential Parfums — akigalawood, vetiver va ambroxanning zamonaviy yog'ochli kompozitsiyasi.",
+  "rating": 4.2,
+  "reviews": 17498,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-22T16:00:00Z"
+ },
+ {
+  "id": "p0008",
+  "sku": "XA-LV-OMBRE",
+  "slug": "louis-vuitton-ombre-nomade",
+  "name": "Louis Vuitton Ombre Nomade",
+  "family": "Sharqona & Oud",
+  "familyKey": "oud",
+  "gender": "Unisex",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 13000
+   },
+   {
+    "ml": 100,
+    "price": 20000
+   }
+  ],
+  "price": 20000,
+  "cost": 12000,
+  "stock": 12,
+  "image": "/images/products/img/ombre-nomade.webp",
+  "notesImage": "/images/products/img/ombre-nomade-notes.webp",
+  "notes": {
+   "top": [
+    "Malina",
+    "Shafran"
+   ],
+   "mid": [
+    "Roza",
+    "Ladan"
+   ],
+   "base": [
+    "Ud",
+    "Amberwood"
+   ]
+  },
+  "description": "Louis Vuitton Ombre Nomade — oud, atirgul, malina va za'faronning quyuq, sharqona va uzoq saqlanuvchi kompozitsiyasi.",
+  "rating": 4.2,
+  "reviews": 7508,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-23T02:30:00.000Z"
+ },
+ {
+  "id": "p0009",
+  "sku": "XA-LV-SWIM",
+  "slug": "louis-vuitton-afternoon-swim",
+  "name": "Louis Vuitton Afternoon Swim",
+  "family": "Unisex Fresh",
+  "familyKey": "fresh",
+  "gender": "Unisex",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 12000
+   },
+   {
+    "ml": 100,
+    "price": 18000
+   }
+  ],
+  "price": 18000,
+  "cost": 11000,
+  "stock": 15,
+  "image": "/images/products/img/afternoon-swim.webp",
+  "notesImage": "/images/products/img/afternoon-swim-notes.webp",
+  "notes": {
+   "top": [
+    "Apelsin",
+    "Mandarin",
+    "Bergamot"
+   ],
+   "mid": [
+    "Kulrang Ambra"
+   ],
+   "base": [
+    "Imbir"
+   ]
+  },
+  "description": "Louis Vuitton Afternoon Swim — apelsin, mandarin va bergamotning tetiklantiruvchi sitrus boshlanishi, kulrang ambra va imbir bilan iliq yakun.",
+  "rating": 4.4,
+  "reviews": 5473,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-23T02:30:00.000Z"
+ },
+ {
+  "id": "p0010",
+  "sku": "XA-CHANEL-BLEU",
+  "slug": "bleu-de-chanel-parfum",
+  "name": "Bleu de Chanel Parfum",
+  "family": "Qahrabo & Yog'och",
+  "familyKey": "woody",
+  "gender": "Erkaklar",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 11000
+   },
+   {
+    "ml": 100,
+    "price": 17000
+   }
+  ],
+  "price": 17000,
+  "cost": 10000,
+  "stock": 18,
+  "image": "/images/products/img/bleu-de-chanel-parfum.webp",
+  "notesImage": "/images/products/img/bleu-de-chanel-parfum-notes.webp",
+  "notes": {
+   "top": [
+    "Limon po'sti",
+    "Bergamot"
+   ],
+   "mid": [
+    "Lavanda",
+    "Sandal"
+   ],
+   "base": [
+    "Kedr",
+    "Amberwood"
+   ]
+  },
+  "description": "Bleu de Chanel Parfum — limon po'sti, bergamot, lavanda va sandalning erkaklar uchun chuqur yog'ochli kompozitsiyasi.",
+  "rating": 4.5,
+  "reviews": 11399,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-23T02:30:00.000Z"
+ },
+ {
+  "id": "p0011",
+  "sku": "XA-KILIAN-GGGB",
+  "slug": "kilian-good-girl-gone-bad",
+  "name": "Kilian Good Girl Gone Bad",
+  "family": "Gulli & Sitrus",
+  "familyKey": "floral",
+  "gender": "Ayollar",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 10000
+   },
+   {
+    "ml": 100,
+    "price": 15000
+   }
+  ],
+  "price": 15000,
+  "cost": 9000,
+  "stock": 14,
+  "image": "/images/products/img/good-girl-gone-bad.webp",
+  "notesImage": "/images/products/img/good-girl-gone-bad-notes.webp",
+  "notes": {
+   "top": [
+    "Osmantus",
+    "Nartsiss"
+   ],
+   "mid": [
+    "Tuberoza",
+    "Jasmin",
+    "Roza"
+   ],
+   "base": [
+    "Ambra"
+   ]
+  },
+  "description": "Kilian Good Girl Gone Bad — osmantus, nartsiss, tuberoza va atirgulning ayollarga xos hashamatli gulli buketi.",
+  "rating": 3.8,
+  "reviews": 8865,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-23T02:30:00.000Z"
+ },
+ {
+  "id": "p0012",
+  "sku": "XA-LANVIN-ECLAT",
+  "slug": "lanvin-eclat-d-arpege-perles",
+  "name": "Lanvin Eclat d'Arpege Perles",
+  "family": "Gulli & Sitrus",
+  "familyKey": "floral",
+  "gender": "Ayollar",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 5000
+   },
+   {
+    "ml": 100,
+    "price": 8000
+   }
+  ],
+  "price": 8000,
+  "cost": 5000,
+  "stock": 20,
+  "image": "/images/products/img/lanvin-eclat-d-arpege-perles.webp",
+  "notesImage": "/images/products/img/lanvin-eclat-d-arpege-perles-notes.webp",
+  "notes": {
+   "top": [
+    "Siren",
+    "Limon",
+    "Choy"
+   ],
+   "mid": [
+    "Pion",
+    "Persik guli"
+   ],
+   "base": [
+    "Musk"
+   ]
+  },
+  "description": "Lanvin Eclat d'Arpege Perles — siren, limon va choyning yengil, gulli va nafis uyg'unligi.",
+  "rating": 3.8,
+  "reviews": 633,
+  "badge": "Yangi",
+  "status": "faol",
+  "createdAt": "2026-11-23T02:30:00.000Z"
+ },
+ {
+  "id": "p0013",
+  "sku": "XA-CRIVELLI-SAFRAN",
+  "slug": "maison-crivelli-safran-secret",
+  "name": "Maison Crivelli Safran Secret",
+  "family": "Qahrabo & Yog'och",
+  "familyKey": "woody",
+  "gender": "Unisex",
+  "volumes": [
+   {
+    "ml": 50,
+    "price": 16000
+   },
+   {
+    "ml": 100,
+    "price": 25000
+   }
+  ],
+  "price": 25000,
+  "cost": 15000,
+  "stock": 9,
+  "image": "/images/products/img/safran-secret.webp",
+  "notesImage": "/images/products/img/safran-secret-notes.webp",
+  "notes": {
+   "top": [
+    "Shafran"
+   ],
+   "mid": [
+    "Pryanos"
+   ],
+   "base": [
+    "Svetlaya drevesina"
+   ]
+  },
+  "description": "Maison Crivelli Safran Secret — za'faron, ziravorlar va ochiq yog'ochlarning issiq, sirli va jozibali kompozitsiyasi.",
+  "rating": 4.2,
+  "reviews": 1302,
+  "badge": "Kritik qoldiq",
+  "status": "faol",
+  "createdAt": "2026-11-23T02:30:00.000Z"
+ }
+]

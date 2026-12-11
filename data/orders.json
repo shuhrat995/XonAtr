@@ -1,0 +1,52 @@
+[
+ {
+  "id": "omwshmvve9du",
+  "code": "XA-2026-1042",
+  "customer": {
+   "name": "Shuhrat Madaminov",
+   "phone": "+998942338116"
+  },
+  "city": "Xorazm viloyati",
+  "address": "Xonqa tumani (aniq manzil operator tomonidan aniqlanadi)",
+  "items": [
+   {
+    "productId": "p0003",
+    "name": "Torino21 Xerjoff",
+    "ml": 50,
+    "price": 12000,
+    "qty": 1,
+    "image": "/images/products/img/Dropped_Image_(6).png"
+   }
+  ],
+  "total": 12000,
+  "payment": "Yetkazib berishda naqd yoki karta",
+  "status": "yangi",
+  "note": "",
+  "createdAt": "2026-11-22T23:48:39.002Z"
+ },
+ {
+  "id": "omwshku4xs6h",
+  "code": "XA-2026-1041",
+  "customer": {
+   "name": "Shuhrat Madaminov",
+   "phone": "+998942338116"
+  },
+  "city": "Xorazm viloyati",
+  "address": "Xonqa tumani (aniq manzil operator tomonidan aniqlanadi)",
+  "items": [
+   {
+    "productId": "p0003",
+    "name": "Torino21 Xerjoff",
+    "ml": 50,
+    "price": 12000,
+    "qty": 1,
+    "image": "/images/products/img/Dropped_Image_(6).png"
+   }
+  ],
+  "total": 12000,
+  "payment": "Yetkazib berishda naqd yoki karta",
+  "status": "yangi",
+  "note": "",
+  "createdAt": "2026-11-22T23:47:03.442Z"
+ }
+]
