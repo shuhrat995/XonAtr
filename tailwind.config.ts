@@ -22,7 +22,7 @@ const config: Config = {
     "surface-container-lowest": "#ffffff",
     "on-tertiary-fixed": "#271900",
     "inverse-primary": "#cfc6b0",
-    "secondary": "#675e41",
+    "secondary": "rgb(var(--color-secondary-rgb, 103 94 65) / <alpha-value>)",
     "surface-container-high": "#e7e8ec",
     "on-error-container": "#93000a",
     "surface-tint": "#645e4c",
@@ -37,7 +37,7 @@ const config: Config = {
     "error-container": "#ffdad6",
     "on-primary-fixed": "#1f1b0e",
     "primary-fixed-dim": "#cfc6b0",
-    "primary": "#625c4a",
+    "primary": "rgb(var(--color-primary-rgb, 98 92 74) / <alpha-value>)",
     "on-secondary-fixed-variant": "#4f462c",
     "on-surface": "#191c1f",
     "on-primary-fixed-variant": "#4c4636",
@@ -52,7 +52,7 @@ const config: Config = {
     "secondary-fixed": "#efe2bd",
     "secondary-container": "#efe2bd",
     "primary-fixed": "#ebe2cb",
-    "tertiary": "#755718"
+    "tertiary": "rgb(var(--color-tertiary-rgb, 117 87 24) / <alpha-value>)"
   },
   "borderRadius": {
     "DEFAULT": "0.125rem",

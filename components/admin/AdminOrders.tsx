@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/components/admin/AdminShell";
 import { useRealtime } from "@/components/admin/useRealtime";
 import { priceUzs, shortDate, timeAgo } from "@/lib/format";
+import { useSiteSettings } from "@/lib/settings-context";
 import type { Order } from "@/lib/types";
 
 type OrdersResponse = {
@@ -18,29 +19,30 @@ type OrdersResponse = {
 const TABS = [
   { key: "all", label: "Barchasi" },
   { key: "yangi", label: "Yangi" },
-  { key: "tolangan", label: "To'langan" },
+  { key: "tasdiqlangan", label: "Tasdiqlangan" },
   { key: "yetkazilmoqda", label: "Yetkazilmoqda" },
-  { key: "yopilgan", label: "Yopilgan" },
+  { key: "yakunlangan", label: "Yakunlangan" },
   { key: "bekor", label: "Bekor" },
 ];
 
 const STATUS_LABEL: Record<string, string> = {
   yangi: "Yangi",
-  tolangan: "To'langan",
+  tasdiqlangan: "Tasdiqlangan",
   yetkazilmoqda: "Yetkazilmoqda",
-  yopilgan: "Yopilgan",
-  bekor: "Bekor",
+  yakunlangan: "Yakunlangan",
+  bekor: "Bekor qilingan",
 };
 
 const STATUS_STYLE: Record<string, string> = {
   yangi: "bg-tertiary-fixed text-on-tertiary-fixed",
-  tolangan: "bg-secondary-container text-on-secondary-container",
+  tasdiqlangan: "bg-secondary-container text-on-secondary-container",
   yetkazilmoqda: "bg-primary-fixed text-on-primary-fixed",
-  yopilgan: "bg-surface-container-highest text-on-surface-variant",
+  yakunlangan: "bg-surface-container-highest text-on-surface-variant",
   bekor: "bg-error-container text-on-error-container",
 };
 
 export default function AdminOrders() {
+  const { demoMode } = useSiteSettings();
   const [data, setData] = useState<OrdersResponse | null>(null);
   const [tab, setTab] = useState("all");
   const [query, setQuery] = useState("");
@@ -215,7 +217,7 @@ export default function AdminOrders() {
               <tr>
                 <th className="px-space-lg py-space-sm">Buyurtma</th>
                 <th className="px-space-md py-space-sm">Xaridor</th>
-                <th className="px-space-md py-space-sm">Shahar</th>
+                <th className="px-space-md py-space-sm">Viloyat / shahar</th>
                 <th className="px-space-md py-space-sm">Manba</th>
                 <th className="px-space-md py-space-sm">Summa</th>
                 <th className="px-space-md py-space-sm">Status</th>
@@ -246,7 +248,7 @@ export default function AdminOrders() {
                     <select
                       className={`px-2 py-1 rounded font-label-sm text-label-sm focus:outline-none ${STATUS_STYLE[order.status] ?? "bg-surface-container"}`}
                       value={order.status}
-                      disabled={busy}
+                      disabled={busy || demoMode}
                       onChange={(e) => update(order, { status: e.target.value })}
                     >
                       {Object.entries(STATUS_LABEL).map(([key, label]) => (
@@ -369,6 +371,7 @@ export default function AdminOrders() {
               <select
                 className="mt-1 w-full bg-surface-container-low px-space-md py-2 rounded font-body-md focus:outline-none"
                 value={detail.status}
+                disabled={busy || demoMode}
                 onChange={(e) => update(detail, { status: e.target.value })}
               >
                 {Object.entries(STATUS_LABEL).map(([key, label]) => (
@@ -402,7 +405,7 @@ export default function AdminOrders() {
 
             <button
               className="mt-space-md w-full border border-error/40 text-error hover:bg-error-container/40 rounded py-2.5 font-label-md text-label-md transition-colors disabled:opacity-60"
-              disabled={busy}
+              disabled={busy || demoMode}
               onClick={() => remove(detail)}
               type="button"
             >

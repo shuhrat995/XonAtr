@@ -1,27 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import type { SiteSettings } from "@/lib/types";
-
-const DEFAULT_SETTINGS: SiteSettings = {
-  phone: "+998 71 200 00 00",
-  email: "concierge@xonatir.uz",
-  address: "Xorazm viloyati, Urganch shahri, Al-Xorazmiy ko'chasi 21",
-  hours: "Dushanba–Shanba, 09:00–20:00",
-  telegram: "@xonatir",
-  instagram: "@xonatir.parfum",
-};
+import { useSiteSettings } from "@/lib/settings-context";
 
 export default function SiteFooter() {
-  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
-
-  useEffect(() => {
-    fetch("/api/settings", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data: SiteSettings) => setSettings((current) => ({ ...current, ...data })))
-      .catch(() => undefined);
-  }, []);
+  const { settings } = useSiteSettings();
 
   const year = new Date().getFullYear();
   const telHref = `tel:${settings.phone.replace(/[^\d+]/g, "")}`;
@@ -41,10 +24,10 @@ export default function SiteFooter() {
           <div className="space-y-space-md md:col-span-1">
             <div className="flex items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt="XonAtir Parfum" className="h-11 w-auto object-contain" src="/images/logo.png" />
+              <img alt={settings.shopName} className="h-11 w-auto object-contain" src={settings.logoUrl} />
             </div>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Nafis sharqona falsafa va zamonaviy frantsuz parfyumeriya san&apos;ati uyg&apos;unlashgan xushbo&apos;y iforlar maskani.
+              {settings.description}
             </p>
           </div>
           <div className="space-y-space-sm">
@@ -99,7 +82,7 @@ export default function SiteFooter() {
           </div>
         </div>
         <div className="border-t border-[#C6A15B]/20 pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md">
-          <p className="font-label-sm text-label-sm text-on-surface-variant">© {year} XonAtir Atelyesi. Barcha huquqlar himoyalangan.</p>
+          <p className="font-label-sm text-label-sm text-on-surface-variant">© {year} {settings.shopName}. Barcha huquqlar himoyalangan.</p>
           <div className="flex flex-wrap items-center gap-space-lg font-label-sm text-label-sm text-on-surface-variant">
             <Link className="hover:text-primary transition-colors" href="/maxfiylik">
               Maxfiylik siyosati

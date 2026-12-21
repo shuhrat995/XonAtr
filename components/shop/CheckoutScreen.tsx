@@ -7,39 +7,41 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { priceUzs, uzs } from "@/lib/format";
 import { readProfile, saveProfile, saveProfileRemote } from "@/lib/profile";
-import { DELIVERY_REGION, XORAZM_DISTRICTS } from "@/lib/regions";
+import { citiesForRegion, regionGroups } from "@/lib/regions";
+import { useSiteSettings } from "@/lib/settings-context";
 import type { Order } from "@/lib/types";
 
 export default function CheckoutScreen() {
   const { items, total, count, setQty, remove, clear, ready } = useCart();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const { settings } = useSiteSettings();
+  const groups = regionGroups(settings.regions);
   const [phone, setPhone] = useState("+998");
-  const [district, setDistrict] = useState(XORAZM_DISTRICTS[0]);
+  const [region, setRegion] = useState(groups[0]?.name ?? "");
+  const [district, setDistrict] = useState(groups[0]?.cities[0] ?? "");
   const [street, setStreet] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [placed, setPlaced] = useState<Order | null>(null);
-  const [supportPhone, setSupportPhone] = useState("+998 71 200 00 00");
+  const supportPhone = settings.phone;
 
   useEffect(() => {
     const profile = readProfile();
-    if (profile) {
-      if (profile.phone) setPhone(profile.phone);
-      if (profile.district && XORAZM_DISTRICTS.includes(profile.district)) setDistrict(profile.district);
-      if (profile.street) setStreet(profile.street);
+    if (!profile) return;
+    if (profile.phone) setPhone(profile.phone);
+    if (profile.street) setStreet(profile.street);
+    const allowed = regionGroups(settings.regions);
+    const matchedGroup =
+      (profile.region ? allowed.find((g) => g.name === profile.region) : undefined) ??
+      allowed.find((g) => g.cities.some((c) => c === profile.district));
+    if (matchedGroup) {
+      setRegion(matchedGroup.name);
+      const cities = citiesForRegion(matchedGroup.name);
+      setDistrict(profile.district && cities.includes(profile.district) ? profile.district : cities[0] ?? "");
     }
-  }, []);
-
-  useEffect(() => {
-    fetch("/api/settings", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data: { phone?: string }) => {
-        if (data.phone) setSupportPhone(data.phone);
-      })
-      .catch(() => undefined);
-  }, []);
+  }, [settings.regions]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,8 +57,9 @@ export default function CheckoutScreen() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customer: { name: `${firstName} ${lastName}`.trim(), phone },
-          city: DELIVERY_REGION,
-          address: `${district}, ${street}`,
+          region,
+          district,
+          address: street,
           items: items.map((i) => ({ productId: i.productId, ml: i.ml, qty: i.qty })),
           note,
           source: "Buyurtma sahifasi · savat",
@@ -65,10 +68,11 @@ export default function CheckoutScreen() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Buyurtma yuborilmadi");
       setPlaced(json as Order);
-      saveProfile({ name: `${firstName} ${lastName}`.trim(), phone, district, street });
+      saveProfile({ name: `${firstName} ${lastName}`.trim(), phone, region, district, street });
       saveProfileRemote({
         name: `${firstName} ${lastName}`.trim(),
         phone,
+        region,
         district,
         street,
         note,
@@ -155,11 +159,22 @@ export default function CheckoutScreen() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
                     <div>
-                      <label className="block font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant">Viloyat</label>
-                      <div className="w-full bg-surface-container-low text-on-surface px-space-md py-3 rounded-DEFAULT font-body-md text-body-md flex items-center justify-between">
-                        <span>{DELIVERY_REGION}</span>
-                        <span className="material-symbols-outlined text-[18px] text-primary">check_circle</span>
-                      </div>
+                      <label className="block font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant">Viloyat *</label>
+                      <select
+                        className="w-full bg-surface-container-low text-on-surface px-space-md py-3 rounded-DEFAULT font-body-md text-body-md focus:outline-none"
+                        value={region}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          setRegion(next);
+                          setDistrict(citiesForRegion(next)[0] ?? "");
+                        }}
+                      >
+                        {groups.map((g) => (
+                          <option key={g.name} value={g.name}>
+                            {g.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="block font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant">Tuman / Shahar *</label>
@@ -168,8 +183,10 @@ export default function CheckoutScreen() {
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
                       >
-                        {XORAZM_DISTRICTS.map((d) => (
-                          <option key={d}>{d}</option>
+                        {(citiesForRegion(region) ?? []).map((d) => (
+                          <option key={d} value={d}>
+                            {d}
+                          </option>
                         ))}
                       </select>
                     </div>
@@ -198,8 +215,8 @@ export default function CheckoutScreen() {
                   <div className="p-space-sm bg-surface-container rounded-DEFAULT flex items-start gap-space-sm">
                     <span className="material-symbols-outlined text-primary text-[20px]">local_shipping</span>
                     <p className="font-body-sm text-body-sm text-on-surface-variant leading-tight">
-                      Dastafka bor: buyurtmani do&apos;kon egasi shaxsan o&apos;zi yoki taksi orqali yetkazib beradi. Xorazm viloyati
-                      bo&apos;ylab yetkazib berish bepul.
+                      Buyurtmani do&apos;kon egasi shaxsan o&apos;zi yoki taksi orqali yetkazib beradi. {region || "Tanlangan viloyat"}{" "}
+                      bo&apos;ylab yetkazib berish amalga oshiriladi.
                     </p>
                   </div>
                 </div>
@@ -274,7 +291,7 @@ export default function CheckoutScreen() {
                     </div>
                     <div className="flex justify-between font-body-sm text-body-sm text-on-surface-variant">
                       <span>Yetkazib berish</span>
-                      <span className="text-secondary font-medium uppercase tracking-wider font-label-caps text-label-caps">Xorazm bo'ylab bepul</span>
+                      <span className="text-secondary font-medium uppercase tracking-wider font-label-caps text-label-caps">{region || "Viloyat"} bo&apos;ylab</span>
                     </div>
                   </div>
 

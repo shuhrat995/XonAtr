@@ -35,7 +35,7 @@ export const NOTE_LIBRARY = {
     "Kardamon",
     "Dolchin",
     "Lavanda",
-    "Xorazm Sadri",
+    "Sandal Sadri",
     "Nilufar",
     "Binafsha",
     "Tuberoza",

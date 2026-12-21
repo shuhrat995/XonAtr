@@ -12,6 +12,7 @@ export default function ProductCard({
   onQuickOrder: (product: Product) => void;
 }) {
   const chips = Array.from(new Set([...product.notes.top.slice(0, 1), ...product.notes.mid.slice(0, 2)]));
+  const unavailable = product.stock === 0 || product.stockStatus === "out_of_stock";
 
   return (
     <article className="group bg-surface-container-lowest rounded-sm overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -69,17 +70,17 @@ export default function ProductCard({
               {priceUzs(product.volumes[1]?.price ?? product.price)}
             </span>
             <span className="block font-label-sm text-label-sm text-on-surface-variant mt-1">
-              Qoldiq: {product.stock} ta · {product.sku}
+              {unavailable ? "Tugagan" : `Qoldiq: ${product.stock} ta`} · {product.sku}
             </span>
           </div>
           <button
             className="w-full px-space-md py-2.5 bg-primary text-on-primary hover:bg-secondary transition-colors font-label-sm text-label-sm uppercase tracking-wider rounded-sm flex items-center justify-center gap-1 shadow-sm disabled:opacity-50 whitespace-nowrap"
             type="button"
-            disabled={product.stock === 0}
+            disabled={unavailable}
             onClick={() => onQuickOrder(product)}
           >
             <span className="material-symbols-outlined text-[16px]">shopping_bag</span>
-            <span>Tezkor buyurtma</span>
+            <span>{unavailable ? "Qoldiqda yo'q" : "Tezkor buyurtma"}</span>
           </button>
         </div>
       </div>

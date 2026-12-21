@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductScreen from "@/components/shop/ProductScreen";
 import { store } from "@/lib/store";
-import { SITE_NAME, SITE_URL, absoluteUrl, jsonLd } from "@/lib/site";
+import { SITE_URL, absoluteUrl, jsonLd, siteSettings } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -12,30 +12,37 @@ async function findProduct(slug: string) {
   return (await store.products()).find((p) => (p.slug === slug || p.id === slug) && p.status === "faol");
 }
 
+function isInStock(product: { stock: number; stockStatus?: string }) {
+  return product.stock > 0 && product.stockStatus !== "out_of_stock";
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = await findProduct(slug);
-  if (!product) return { title: "Mahsulot topilmadi — XonAtir", robots: { index: false, follow: true } };
+  const [product, settings] = await Promise.all([findProduct(slug), siteSettings()]);
+  if (!product) {
+    return { title: `Mahsulot topilmadi — ${settings.shopName}`, robots: { index: false, follow: true } };
+  }
 
   const description = product.description.length > 160 ? `${product.description.slice(0, 157)}…` : product.description;
   const image = absoluteUrl(product.image);
   const path = `/mahsulot/${product.slug}`;
+  const title = `${product.name} — ${settings.shopName}`;
 
   return {
-    title: `${product.name} — XonAtir`,
+    title,
     description,
     alternates: { canonical: path },
     openGraph: {
       type: "website",
-      title: `${product.name} — XonAtir`,
+      title,
       description,
       url: path,
-      siteName: SITE_NAME,
+      siteName: settings.shopName,
       images: [{ url: image, alt: `${product.name} flakoni` }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.name} — XonAtir`,
+      title,
       description,
       images: [image],
     },
@@ -44,11 +51,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
-  const product = await findProduct(slug);
+  const [product, settings] = await Promise.all([findProduct(slug), siteSettings()]);
   if (!product) notFound();
 
   const productUrl = `${SITE_URL}/mahsulot/${product.slug}`;
-  const inStock = product.stock > 0;
+  const inStock = isInStock(product);
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -58,7 +65,7 @@ export default async function Page({ params }: Props) {
     sku: product.sku,
     image: [absoluteUrl(product.image)],
     url: productUrl,
-    brand: { "@type": "Brand", name: SITE_NAME },
+    brand: { "@type": "Brand", name: product.brand || settings.shopName },
     category: product.family,
     additionalProperty: product.longevityHours
       ? [
@@ -77,7 +84,7 @@ export default async function Page({ params }: Props) {
       priceCurrency: "UZS",
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
-      seller: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+      seller: { "@type": "Organization", name: settings.shopName, url: SITE_URL },
     })),
   };
 

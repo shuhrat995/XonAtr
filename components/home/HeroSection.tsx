@@ -1,5 +1,10 @@
-// Static editorial section ported 1:1 from the Stitch "XonAtir" design.
+"use client";
+
+import { useSiteSettings } from "@/lib/settings-context";
+
+// Brend matnlari `useSiteSettings` orqali admin panel sozlamalaridan olinadi.
 export default function HeroSection() {
+  const { settings } = useSiteSettings();
   return (
     <section className="relative w-full bg-surface py-space-xl overflow-hidden">
                   <div className="max-w-7xl mx-auto px-margin md:px-margin-desktop">
@@ -8,13 +13,13 @@ export default function HeroSection() {
                       <div className="lg:col-span-7 flex flex-col items-start z-10">
                         <div className="flex items-center gap-space-xs mb-space-sm">
                           <span className="w-8 h-[1px] bg-tertiary" />
-                          <span className="font-label-caps text-label-caps uppercase text-tertiary tracking-[0.2em]">Haute Parfumerie Atelyesi</span>
+                          <span className="font-label-caps text-label-caps uppercase text-tertiary tracking-[0.2em]">{settings.tagline}</span>
                         </div>
                         <h1 className="font-headline-lg text-headline-lg md:text-[46px] md:leading-[54px] text-on-surface mb-space-md max-w-xl font-normal">
                           Nafislik va Shaxsiyatning Xushbo‘y Ifodasi
                         </h1>
                         <p className="font-body-lg text-body-lg text-on-surface-variant max-w-lg mb-space-lg leading-relaxed font-light">
-                          Ortiqcha so‘zlarsiz, faqat sof xushbo‘y hidlar va nozik his-tuyg‘ular uyg‘unligi. Qo‘lda terilgan noyob esentsiyalar va asrlar silsilasidagi sharqona mahorat.
+                          {settings.description}
                         </p>
                         <div className="flex flex-wrap items-center gap-space-md">
                           <a className="px-space-lg py-3.5 bg-primary text-on-primary hover:bg-secondary transition-all duration-300 font-label-md text-label-md tracking-wider uppercase rounded-sm shadow-sm flex items-center gap-space-xs group" href="#katalog-section">
@@ -34,8 +39,8 @@ export default function HeroSection() {
                           </div>
                           <div className="w-[1px] h-8 bg-outline-variant/50" />
                           <div>
-                            <span className="font-headline-sm text-headline-sm text-primary block">Grats</span>
-                            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Xomashyo Makoni</span>
+                            <span className="font-headline-sm text-headline-sm text-primary block">Original</span>
+                            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Sifatli Tarkib</span>
                           </div>
                           <div className="w-[1px] h-8 bg-outline-variant/50" />
                           <div>
@@ -50,9 +55,9 @@ export default function HeroSection() {
                           <img className="w-full h-full object-cover transition-transform duration-700 hover:scale-105" data-alt="Editorial luxury still-life of an artisanal glass perfume flacon with a brushed champagne gold cap, placed on a sunlit warm limestone pedestal with gentle olive branch shadows, warm ivory aesthetic, neutral warm studio light, fine art perfumery photography" src="/images/products/img/Dropped_Image.png" fetchPriority="high" decoding="async" />
                           <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/40 via-transparent to-transparent" />
                           <div className="absolute bottom-space-md left-space-md right-space-md p-space-md bg-surface-container-lowest/90 backdrop-blur-sm rounded-sm">
-                            <span className="font-label-caps text-label-caps text-tertiary uppercase tracking-widest block mb-0.5">Yilning eksklyuzivi</span>
-                            <p className="font-headline-sm text-headline-sm text-on-surface">Oltin Bitiklar Kolleksiyasi</p>
-                            <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Xorazm gulzarlari va Madagaskar vanili asosida yaratilgan nodir iforlar.</p>
+                            <span className="font-label-caps text-label-caps text-tertiary uppercase tracking-widest block mb-0.5">{settings.shopName}</span>
+                            <p className="font-headline-sm text-headline-sm text-on-surface">{settings.tagline}</p>
+                            <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Tanlangan xomashyo asosida tayyorlangan nodir iforlar.</p>
                           </div>
                         </div>
                         {/* Subtle Decorative Accent Behind */}

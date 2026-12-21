@@ -1,13 +1,22 @@
+import type { Metadata } from "next";
 import LegalScreen from "@/components/legal/LegalScreen";
-import { LEGAL_DOCUMENTS } from "@/lib/legal";
-import { store } from "@/lib/store";
+import { legalDocuments } from "@/lib/legal";
+import { siteSettings } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Ommaviy oferta — XonAtir",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await siteSettings();
+  const title = `Ommaviy oferta — ${settings.shopName}`;
+  return {
+    title,
+    description: settings.description,
+    alternates: { canonical: "/oferta" },
+    openGraph: { title, description: settings.description, url: "/oferta", siteName: settings.shopName, type: "website" },
+  };
+}
 
 export default async function Page() {
-  return <LegalScreen doc={LEGAL_DOCUMENTS.offer} settings={await store.settings()} />;
+  const settings = await siteSettings();
+  return <LegalScreen doc={legalDocuments(settings).offer} settings={settings} />;
 }

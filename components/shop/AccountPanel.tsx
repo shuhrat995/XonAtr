@@ -27,9 +27,9 @@ type AccountOrder = {
 
 const STATUS_LABEL: Record<string, string> = {
   yangi: "Yangi",
-  tolangan: "To'langan",
+  tasdiqlangan: "Tasdiqlangan",
   yetkazilmoqda: "Yetkazilmoqda",
-  yopilgan: "Yopilgan",
+  yakunlangan: "Yakunlangan",
   bekor: "Bekor qilingan",
 };
 

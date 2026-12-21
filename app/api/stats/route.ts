@@ -11,7 +11,7 @@ export async function GET() {
   if (!(await currentAdmin())) return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   const [products, orders] = await Promise.all([store.products(), store.orders()]);
 
-  const paid = orders.filter((o) => o.status === "tolangan" || o.status === "yetkazilmoqda" || o.status === "yopilgan");
+  const paid = orders.filter((o) => o.status === "tasdiqlangan" || o.status === "yetkazilmoqda" || o.status === "yakunlangan");
   const revenueTotal = paid.reduce((s, o) => s + o.total, 0);
   const todayKey = new Date().toDateString();
   const todayOrders = paid.filter((o) => new Date(o.createdAt).toDateString() === todayKey);

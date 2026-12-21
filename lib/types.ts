@@ -1,17 +1,22 @@
 export type Volume = { ml: number; price: number };
 
+export type StockStatus = "in_stock" | "out_of_stock";
+
 export type Product = {
   id: string;
   sku: string;
   slug: string;
   name: string;
+  brand?: string;
   family: string;
   familyKey: string;
   gender: string;
   volumes: Volume[];
   price: number;
   cost: number;
+  wholesalePrice?: number;
   stock: number;
+  stockStatus?: StockStatus;
   image: string;
   notesImage?: string;
   notes: { top: string[]; mid: string[]; base: string[] };
@@ -33,7 +38,7 @@ export type OrderItem = {
   image?: string;
 };
 
-export type OrderStatus = "yangi" | "tolangan" | "yetkazilmoqda" | "yopilgan" | "bekor";
+export type OrderStatus = "yangi" | "tasdiqlangan" | "yetkazilmoqda" | "yakunlangan" | "bekor";
 
 export type Order = {
   id: string;
@@ -55,6 +60,7 @@ export type CustomerProfileRecord = {
   id: string;
   name: string;
   phone: string;
+  region?: string;
   district: string;
   street: string;
   note: string;
@@ -79,14 +85,30 @@ export type ProductsResponse = {
   };
 };
 
+export type SiteColors = {
+  primary: string;
+  secondary: string;
+  tertiary: string;
+};
+
 export type SiteSettings = {
+  shopName: string;
+  tagline: string;
+  description: string;
+  logoUrl: string;
+  faviconUrl: string;
+  colors: SiteColors;
   phone: string;
   email: string;
   address: string;
   hours: string;
   telegram: string;
   instagram: string;
+  regions: string[];
+  wholesaleEnabled: boolean;
 };
+
+export type SiteSettingsResponse = SiteSettings & { demoMode?: boolean };
 
 export type DailySales = {
   date: string;

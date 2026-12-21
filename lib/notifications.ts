@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import type { Order } from "@/lib/types";
 
 const SEEN_KEY = "notifications_seen_at";
 
@@ -28,4 +29,57 @@ export async function unreadNotificationCount(): Promise<number> {
       'epoch'::timestamptz
     )`;
   return Number(row?.count ?? 0);
+}
+
+
+function escapeHtml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/**
+ * Buyurtma haqida ixtiyoriy Telegram xabari.
+ * `TELEGRAM_BOT_TOKEN` va `TELEGRAM_ADMIN_CHAT_ID` berilmagan bo'lsa jim o'tadi;
+ * tarmoq xatosi ham buyurtma yaratishga ta'sir qilmaydi.
+ */
+export async function sendTelegramOrderNotification(order: Order): Promise<boolean> {
+  const token = (process.env.TELEGRAM_BOT_TOKEN ?? "").trim();
+  const chatId = (process.env.TELEGRAM_ADMIN_CHAT_ID ?? "").trim();
+  if (!token || !chatId) return false;
+
+  const items = order.items
+    .map((item) => `• ${escapeHtml(item.name)} — ${item.ml} ml × ${item.qty}`)
+    .join("\n");
+  const text = [
+    `<b>Yangi buyurtma: ${escapeHtml(order.code)}</b>`,
+    `Mijoz: ${escapeHtml(order.customer.name)}`,
+    `Telefon: ${escapeHtml(order.customer.phone)}`,
+    `Manzil: ${escapeHtml(order.city)}, ${escapeHtml(order.address)}`,
+    items,
+    `Jami: ${order.total} UZS`,
+    order.note ? `Izoh: ${escapeHtml(order.note)}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) {
+      console.error("telegram_notify_failed", res.status);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("telegram_notify_error", err instanceof Error ? err.message : String(err));
+    return false;
+  }
+}
+
+/** Yangi buyurtma haqida adminni xabardor qiladi (Telegram ixtiyoriy). */
+export async function notifyNewOrder(order: Order): Promise<void> {
+  await sendTelegramOrderNotification(order);
 }

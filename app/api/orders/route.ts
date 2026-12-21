@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/account";
+import { notifyNewOrder } from "@/lib/notifications";
 import { currentAdmin } from "@/lib/auth-server";
 import { upsertProfile } from "@/lib/profiles";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { publishRealtime } from "@/lib/realtime";
 import { forbidden, isSameOrigin, tooMany } from "@/lib/security";
+import { defaultRegion, regionOfCity } from "@/lib/regions";
 import { createOrderTx, store } from "@/lib/store";
 import type { OrderStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const STATUSES: OrderStatus[] = ["yangi", "tolangan", "yetkazilmoqda", "yopilgan", "bekor"];
+const STATUSES: OrderStatus[] = ["yangi", "tasdiqlangan", "yetkazilmoqda", "yakunlangan", "bekor"];
 
 function positiveInt(value: string | null, fallback: number, max: number) {
   const parsed = Number(value);
@@ -101,7 +103,16 @@ export async function POST(request: Request) {
   }
 
   const source = String(body.source ?? "Sayt").trim().slice(0, 120) || "Sayt";
-  const city = String(body.city ?? "Xorazm viloyati").trim().slice(0, 80) || "Xorazm viloyati";
+  const settings = await store.settings();
+  const regionInput = String(body.region ?? "").trim().slice(0, 80);
+  const districtInput = String(body.district ?? "").trim().slice(0, 80);
+  const legacyCity = String(body.city ?? "").trim().slice(0, 120);
+  const region = settings.regions.includes(regionInput) ? regionInput : "";
+  const district = districtInput;
+  const city =
+    region || district
+      ? [region || defaultRegion(settings.regions), district].filter(Boolean).join(", ")
+      : legacyCity || defaultRegion(settings.regions);
   const account = await getSessionUser();
 
   const result = await createOrderTx({
@@ -118,16 +129,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
+  const profileDistrict = district || legacyCity || districtInput;
+  const profileRegion = region || regionOfCity(profileDistrict) || defaultRegion(settings.regions);
   await upsertProfile({
     name,
     phone,
-    district: city,
+    region: profileRegion,
+    district: profileDistrict,
     street: address,
     note: result.order.note,
     source,
   });
-  await publishRealtime("xonatir_orders");
-  await publishRealtime("xonatir_profiles");
+  await publishRealtime("atelier_orders");
+  await publishRealtime("atelier_profiles");
+  void notifyNewOrder(result.order);
 
   return NextResponse.json(result.order, { status: 201, headers: { "Cache-Control": "no-store" } });
 }

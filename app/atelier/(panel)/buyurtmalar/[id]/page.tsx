@@ -4,26 +4,30 @@ import { notFound } from "next/navigation";
 import AdminShell from "@/components/admin/AdminShell";
 import OrderActions from "@/components/admin/OrderActions";
 import { priceUzs } from "@/lib/format";
+import { siteSettings } from "@/lib/site";
 import { store } from "@/lib/store";
 
-export const metadata: Metadata = {
-  title: "Buyurtma — Atelier",
-  robots: { index: false, follow: false, nocache: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await siteSettings();
+  return {
+    title: `Buyurtma — ${settings.shopName}`,
+    robots: { index: false, follow: false, nocache: true },
+  };
+}
 
 const STATUS_LABEL: Record<string, string> = {
   yangi: "Yangi",
-  tolangan: "To'langan",
+  tasdiqlangan: "Tasdiqlangan",
   yetkazilmoqda: "Yetkazilmoqda",
-  yopilgan: "Yopilgan",
-  bekor: "Bekor",
+  yakunlangan: "Yakunlangan",
+  bekor: "Bekor qilingan",
 };
 
 const STATUS_STYLE: Record<string, string> = {
   yangi: "bg-tertiary-fixed text-on-tertiary-fixed",
-  tolangan: "bg-secondary-container text-on-secondary-container",
+  tasdiqlangan: "bg-secondary-container text-on-secondary-container",
   yetkazilmoqda: "bg-primary-fixed text-on-primary-fixed",
-  yopilgan: "bg-surface-container-highest text-on-surface-variant",
+  yakunlangan: "bg-surface-container-highest text-on-surface-variant",
   bekor: "bg-error-container text-on-error-container",
 };
 

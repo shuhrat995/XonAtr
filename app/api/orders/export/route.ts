@@ -7,13 +7,13 @@ export const dynamic = "force-dynamic";
 
 const STATUS_LABEL: Record<string, string> = {
   yangi: "Yangi",
-  tolangan: "To'langan",
+  tasdiqlangan: "Tasdiqlangan",
   yetkazilmoqda: "Yetkazilmoqda",
-  yopilgan: "Yopilgan",
-  bekor: "Bekor",
+  yakunlangan: "Yakunlangan",
+  bekor: "Bekor qilingan",
 };
 
-const STATUSES: OrderStatus[] = ["yangi", "tolangan", "yetkazilmoqda", "yopilgan", "bekor"];
+const STATUSES: OrderStatus[] = ["yangi", "tasdiqlangan", "yetkazilmoqda", "yakunlangan", "bekor"];
 
 function cell(value: unknown) {
   let text = String(value ?? "");
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
   orders = [...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const rows: unknown[][] = [
-    ["Kod", "Sana", "Xaridor", "Telefon", "Shahar", "Manzil", "Mahsulotlar", "Jami (UZS)", "To'lov", "Holat", "Manba", "Izoh"],
+    ["Kod", "Sana", "Xaridor", "Telefon", "Viloyat / shahar", "Manzil", "Mahsulotlar", "Jami (UZS)", "To'lov", "Holat", "Manba", "Izoh"],
     ...orders.map((order) => [
       order.code,
       shortDate(order.createdAt),
@@ -65,7 +65,7 @@ export async function GET(request: Request) {
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="xonatir-buyurtmalar-${stamp}.csv"`,
+      "Content-Disposition": `attachment; filename="atelier-buyurtmalar-${stamp}.csv"`,
       "Cache-Control": "no-store",
     },
   });

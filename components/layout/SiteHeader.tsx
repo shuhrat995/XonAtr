@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
+import { useSiteSettings } from "@/lib/settings-context";
 
 
 const NAV = [
@@ -17,6 +18,7 @@ type HeaderUser = { name?: string; role?: string };
 export default function SiteHeader() {
   const pathname = usePathname();
   const { count } = useCart();
+  const { settings } = useSiteSettings();
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<HeaderUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -46,9 +48,9 @@ export default function SiteHeader() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#F5F1E8]/90 backdrop-blur-md border-b border-[#C6A15B]/20">
       <div className="h-20 max-w-7xl mx-auto px-margin md:px-margin-desktop flex items-center justify-between gap-gutter">
-        <Link className="flex items-center" href="/" aria-label="XonAtir Parfum">
+        <Link className="flex items-center" href="/" aria-label={settings.shopName}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="XonAtir Parfum" className="h-11 w-auto object-contain" src="/images/logo.png" />
+          <img alt={settings.shopName} className="h-11 w-auto object-contain" src={settings.logoUrl} />
         </Link>
         <nav className="hidden lg:flex items-center gap-space-lg">
           {nav.map((item) => {

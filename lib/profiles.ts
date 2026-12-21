@@ -1,4 +1,4 @@
-import { XORAZM_DISTRICTS } from "@/lib/regions";
+import { ALL_CITY_NAMES, regionOfCity } from "@/lib/regions";
 import { saveProfileRecord, store } from "@/lib/store";
 import type { CustomerProfileRecord, Order } from "@/lib/types";
 
@@ -9,6 +9,7 @@ export function phoneKey(phone: string) {
 type ProfileInput = {
   name?: string;
   phone: string;
+  region?: string;
   district?: string;
   street?: string;
   note?: string;
@@ -27,18 +28,32 @@ export async function upsertProfile(input: ProfileInput): Promise<CustomerProfil
   const [firstPart, ...restParts] = incomingStreet.split(",");
   const firstToken = firstPart.trim().toLowerCase();
   const matchedDistrict = firstToken
-    ? XORAZM_DISTRICTS.find((district) => {
+    ? ALL_CITY_NAMES.find((district) => {
         const candidate = district.toLowerCase();
         return candidate === firstToken || candidate.startsWith(firstToken) || firstToken.startsWith(candidate);
       })
     : undefined;
-  const street = matchedDistrict && restParts.length ? restParts.join(", ").trim() : incomingStreet;
+
+  const explicitDistrict = input.district?.trim() ?? "";
+  const district = (explicitDistrict || matchedDistrict || "").slice(0, 80);
+  const street =
+    !explicitDistrict && matchedDistrict && restParts.length
+      ? restParts.join(", ").trim()
+      : incomingStreet;
+  const region = (
+    input.region?.trim() ||
+    regionOfCity(district) ||
+    regionOfCity(existing?.district ?? "") ||
+    existing?.region ||
+    ""
+  ).slice(0, 80);
 
   const record: CustomerProfileRecord = {
     id: digits,
     name: input.name?.trim().slice(0, 80) || existing?.name || "",
     phone: input.phone.trim().slice(0, 30) || existing?.phone || "",
-    district: (matchedDistrict || input.district?.trim() || existing?.district || "").slice(0, 80),
+    region: region || existing?.region,
+    district: district || existing?.district || "",
     street: street.slice(0, 300) || existing?.street || "",
     note: input.note?.trim().slice(0, 500) || existing?.note || "",
     source: input.source?.trim().slice(0, 120) || existing?.source || "Sayt",

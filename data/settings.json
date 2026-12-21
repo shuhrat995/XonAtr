@@ -1,8 +1,35 @@
 {
- "phone": "+998974574646",
- "email": "concierge@xonatir.uz",
- "address": "Xorazm viloyati, Xonqa tumani Sud binosi to'g'risi",
- "hours": "Dushanba–Shanba, 09:00–21:00",
- "telegram": "https://t.me/xonatir",
- "instagram": "@xonatir.parfum"
+ "shopName": "Aura Parfum Demo",
+ "tagline": "Mualliflik atirlar atelyesi",
+ "description": "Aura Parfum — mualliflik atirlar atelyesi. Oud, gulli, yog'och va fresh kompozitsiyalar, 50 va 100 ml hajmda, O'zbekiston bo'ylab yetkazib berish.",
+ "logoUrl": "/images/logo.png",
+ "faviconUrl": "/images/favicon.svg",
+ "colors": {
+  "primary": "#625c4a",
+  "secondary": "#675e41",
+  "tertiary": "#755718"
+ },
+ "phone": "+998 71 200 00 00",
+ "email": "hello@example.com",
+ "address": "Toshkent shahri, Amir Temur ko'chasi, 1-uy",
+ "hours": "Dushanba–Shanba, 09:00–20:00",
+ "telegram": "",
+ "instagram": "",
+ "regions": [
+  "Andijon viloyati",
+  "Buxoro viloyati",
+  "Farg'ona viloyati",
+  "Jizzax viloyati",
+  "Xorazm viloyati",
+  "Namangan viloyati",
+  "Navoiy viloyati",
+  "Qashqadaryo viloyati",
+  "Qoraqalpog'iston Respublikasi",
+  "Samarqand viloyati",
+  "Sirdaryo viloyati",
+  "Surxondaryo viloyati",
+  "Toshkent viloyati",
+  "Toshkent shahri"
+ ],
+ "wholesaleEnabled": false
 }

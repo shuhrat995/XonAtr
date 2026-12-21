@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
-export const ACCOUNT_COOKIE = "xonatir_session";
+export const ACCOUNT_COOKIE = "atelier_session";
 export const SESSION_DAYS = 30;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 200;

@@ -1,15 +1,17 @@
 export type CustomerProfile = {
   name: string;
   phone: string;
+  region?: string;
   district: string;
   street: string;
 };
 
-export const PROFILE_STORAGE_KEY = "xonatir.profile.v1";
+export const PROFILE_STORAGE_KEY = "atelier.profile.v1";
 
 export const EMPTY_PROFILE: CustomerProfile = {
   name: "",
   phone: "+998",
+  region: "",
   district: "",
   street: "",
 };
@@ -24,6 +26,7 @@ export function readProfile(): CustomerProfile | null {
     return {
       name: typeof value.name === "string" ? value.name : "",
       phone: typeof value.phone === "string" ? value.phone : EMPTY_PROFILE.phone,
+      region: typeof value.region === "string" ? value.region : "",
       district: typeof value.district === "string" ? value.district : "",
       street: typeof value.street === "string" ? value.street : "",
     };

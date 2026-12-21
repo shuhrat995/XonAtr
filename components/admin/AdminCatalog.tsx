@@ -5,6 +5,7 @@ import AdminShell from "@/components/admin/AdminShell";
 import NotePicker from "@/components/admin/NotePicker";
 import { NOTE_LIBRARY } from "@/lib/notes";
 import { priceUzs } from "@/lib/format";
+import { useSiteSettings } from "@/lib/settings-context";
 import type { Product, ProductsResponse } from "@/lib/types";
 
 const FAMILIES = [
@@ -38,11 +39,14 @@ const SORTS = [
 type FormState = {
   id?: string;
   name: string;
+  brand: string;
   sku: string;
   familyKey: string;
   price: string;
   price50: string;
+  wholesalePrice: string;
   stock: string;
+  stockStatus: string;
   longevity: string;
   description: string;
   image: string;
@@ -58,11 +62,14 @@ const DEFAULT_IMAGE =
 
 const EMPTY_FORM: FormState = {
   name: "",
+  brand: "",
   sku: "",
   familyKey: "oud",
   price: "",
   price50: "",
+  wholesalePrice: "",
   stock: "",
+  stockStatus: "in_stock",
   longevity: "",
   description: "",
   image: "",
@@ -74,6 +81,8 @@ const EMPTY_FORM: FormState = {
 };
 
 export default function AdminCatalog() {
+  const { settings, demoMode } = useSiteSettings();
+  const wholesaleEnabled = settings.wholesaleEnabled;
   const [data, setData] = useState<ProductsResponse | null>(null);
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
@@ -88,6 +97,12 @@ export default function AdminCatalog() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
+  const [priceEdit, setPriceEdit] = useState<{ id: string; value: string } | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [importBusy, setImportBusy] = useState(false);
+  const [importResult, setImportResult] = useState<{ imported: number; created: number; updated: number } | null>(null);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -182,17 +197,25 @@ export default function AdminCatalog() {
       setMessage("Qoldiq manfiy bo'lmagan butun son bo'lishi kerak");
       return;
     }
+    const wholesale = form.wholesalePrice.trim() ? Number(form.wholesalePrice) : null;
+    if (wholesale !== null && (!Number.isFinite(wholesale) || wholesale <= 0)) {
+      setMessage("Optom narxini musbat son qilib kiriting");
+      return;
+    }
     setBusy(true);
     setMessage("");
     try {
       const payload = {
         name: form.name,
+        brand: form.brand.trim() || undefined,
         sku: form.sku || undefined,
         familyKey: form.familyKey,
         family: FAMILIES.find((f) => f.key === form.familyKey)?.name ?? "Sharqona & Oud",
         price,
         price50,
+        wholesalePrice: wholesale,
         stock,
+        stockStatus: stock === 0 ? "out_of_stock" : form.stockStatus,
         longevityHours: longevity,
         description: form.description,
         image: form.image.trim() || DEFAULT_IMAGE,
@@ -261,7 +284,7 @@ export default function AdminCatalog() {
     }
   }
 
-  async function patchProduct(product: Product, patch: { stock?: number; status?: string }, successText: string) {
+  async function patchProduct(product: Product, patch: Record<string, unknown>, successText: string) {
     setBusyId(product.id);
     setMessage("");
     try {
@@ -292,6 +315,90 @@ export default function AdminCatalog() {
     patchProduct(product, { status: nextStatus }, nextStatus === "faol" ? "faollashtirildi" : "arxivga o'tkazildi");
   }
 
+  function toggleStockStatus(product: Product) {
+    const next = product.stockStatus === "out_of_stock" ? "in_stock" : "out_of_stock";
+    patchProduct(product, { stockStatus: next }, next === "in_stock" ? "omborda mavjud" : "tugagan deb belgilandi");
+  }
+
+  function savePrice(product: Product) {
+    if (!priceEdit) return;
+    const price = Number(priceEdit.value);
+    if (!Number.isFinite(price) || price <= 0) {
+      setMessage("Narx musbat son bo'lishi kerak");
+      return;
+    }
+    setPriceEdit(null);
+    void patchProduct(product, { price }, `100 ml narxi ${priceUzs(price)} ga yangilandi`);
+  }
+
+  async function submitImport(e: React.FormEvent) {
+    e.preventDefault();
+    const raw = importText.trim();
+    if (!raw) {
+      setImportErrors(["CSV yoki JSON matnini kiriting yoki fayl tanlang"]);
+      return;
+    }
+    setImportBusy(true);
+    setImportErrors([]);
+    setImportResult(null);
+    try {
+      let res: Response;
+      if (raw.startsWith("[") || raw.startsWith("{")) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          throw new Error("JSON formati noto'g'ri");
+        }
+        const items = Array.isArray(parsed)
+          ? parsed
+          : (parsed as { items?: unknown; products?: unknown })?.items ??
+            (parsed as { products?: unknown })?.products;
+        if (!Array.isArray(items)) throw new Error("JSON massiv yoki { items: [...] } bo'lishi kerak");
+        res = await fetch("/api/products/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items }),
+        });
+      } else {
+        res = await fetch("/api/products/import", {
+          method: "POST",
+          headers: { "Content-Type": "text/csv; charset=utf-8" },
+          body: raw,
+        });
+      }
+      const json = await res.json();
+      if (!res.ok) {
+        setImportErrors(Array.isArray(json.errors) && json.errors.length ? json.errors : [json.error ?? "Import amalga oshmadi"]);
+        return;
+      }
+      setImportResult({ imported: json.imported ?? 0, created: json.created ?? 0, updated: json.updated ?? 0 });
+      setImportErrors(Array.isArray(json.errors) ? json.errors : []);
+      setMessage(`${json.imported} ta mahsulot import qilindi`);
+      setImportText("");
+      load();
+    } catch (err) {
+      setImportErrors([err instanceof Error ? err.message : "Import amalga oshmadi"]);
+    } finally {
+      setImportBusy(false);
+    }
+  }
+
+  async function readImportFile(file: File) {
+    try {
+      const text = await file.text();
+      if (file.name.toLowerCase().endsWith(".json")) {
+        const parsed = JSON.parse(text) as unknown;
+        const items = Array.isArray(parsed) ? parsed : (parsed as { items?: unknown; products?: unknown })?.items ?? (parsed as { products?: unknown })?.products;
+        setImportText(JSON.stringify(items ?? parsed, null, 2));
+      } else {
+        setImportText(text.slice(0, 2_000_000));
+      }
+    } catch {
+      setImportErrors(["Fayl o'qilmadi yoki JSON noto'g'ri"]);
+    }
+  }
+
   function clearFilters() {
     setFamily("all");
     setStock("");
@@ -319,14 +426,30 @@ export default function AdminCatalog() {
         setPage(1);
       }}
       action={
-        <button
-          type="button"
-          onClick={() => setForm(EMPTY_FORM)}
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap px-space-sm sm:px-space-md py-2 bg-primary text-on-primary font-label-md text-label-md rounded hover:bg-secondary transition-colors shadow-[0_2px_6px_rgba(98,92,74,0.15)]"
-        >
-          <span className="material-symbols-outlined text-base">add</span>
-          <span>Yangi Atir Qo&apos;shish</span>
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            disabled={demoMode}
+            onClick={() => {
+              setImportOpen(true);
+              setImportResult(null);
+              setImportErrors([]);
+            }}
+            className="hidden sm:flex shrink-0 items-center gap-1.5 whitespace-nowrap px-space-sm md:px-space-md py-2 bg-surface-container hover:bg-secondary-container transition-colors font-label-md text-label-md rounded disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-base">upload_file</span>
+            <span>CSV / JSON import</span>
+          </button>
+          <button
+            type="button"
+            disabled={demoMode}
+            onClick={() => setForm(EMPTY_FORM)}
+            className="flex shrink-0 items-center gap-2 whitespace-nowrap px-space-sm sm:px-space-md py-2 bg-primary text-on-primary font-label-md text-label-md rounded hover:bg-secondary transition-colors shadow-[0_2px_6px_rgba(98,92,74,0.15)] disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-base">add</span>
+            <span>Yangi Atir Qo&apos;shish</span>
+          </button>
+        </div>
       }
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md mt-space-md mb-space-lg">
@@ -449,7 +572,9 @@ export default function AdminCatalog() {
                 <th className="px-space-md py-space-sm">Toifa</th>
                 <th className="px-3 py-space-sm whitespace-nowrap">50ml</th>
                 <th className="px-3 py-space-sm whitespace-nowrap">100ml</th>
+                {wholesaleEnabled ? <th className="px-3 py-space-sm whitespace-nowrap">Optom</th> : null}
                 <th className="px-3 py-space-sm whitespace-nowrap">Qoldiq</th>
+                <th className="px-3 py-space-sm whitespace-nowrap">Ombor</th>
                 <th className="px-3 py-space-sm whitespace-nowrap">Holat</th>
                 <th className="px-space-md py-space-sm text-right whitespace-nowrap">Amallar</th>
               </tr>
@@ -469,13 +594,70 @@ export default function AdminCatalog() {
                         </div>
                         <div className="min-w-0">
                           <p className="font-title-editorial text-title-editorial text-on-surface truncate">{p.name}</p>
-                          <p className="font-label-sm text-label-sm text-outline">{p.sku}</p>
+                          <p className="font-label-sm text-label-sm text-outline">
+                            {p.brand ? `${p.brand} · ` : ""}
+                            {p.sku}
+                          </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-space-md py-space-sm text-on-surface-variant">{p.family}</td>
                     <td className="px-3 py-space-sm whitespace-nowrap">{priceUzs(p.volumes[0]?.price ?? p.price)}</td>
-                    <td className="px-3 py-space-sm font-medium whitespace-nowrap">{priceUzs(p.volumes[1]?.price ?? p.price)}</td>
+                    <td className="px-3 py-space-sm font-medium whitespace-nowrap">
+                      {priceEdit?.id === p.id ? (
+                        <span className="inline-flex items-center gap-1">
+                          <input
+                            aria-label={`${p.name} 100 ml narxi`}
+                            autoFocus
+                            className="w-24 bg-surface-container-low px-2 py-1 rounded font-label-md text-label-md focus:outline-none"
+                            type="number"
+                            min={1}
+                            value={priceEdit.value}
+                            onChange={(e) => setPriceEdit({ id: p.id, value: e.target.value })}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                savePrice(p);
+                              } else if (e.key === "Escape") {
+                                setPriceEdit(null);
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            aria-label="Narxni saqlash"
+                            className="w-6 h-6 flex items-center justify-center rounded bg-primary text-on-primary"
+                            onClick={() => savePrice(p)}
+                          >
+                            <span className="material-symbols-outlined text-[14px]">check</span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Bekor qilish"
+                            className="w-6 h-6 flex items-center justify-center rounded bg-surface-container"
+                            onClick={() => setPriceEdit(null)}
+                          >
+                            <span className="material-symbols-outlined text-[14px]">close</span>
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={demoMode}
+                          title="Narxni tez tahrirlash"
+                          className="inline-flex items-center gap-1 hover:text-primary transition-colors disabled:opacity-60"
+                          onClick={() => setPriceEdit({ id: p.id, value: String(p.volumes[1]?.price ?? p.price) })}
+                        >
+                          <span>{priceUzs(p.volumes[1]?.price ?? p.price)}</span>
+                          <span className="material-symbols-outlined text-[14px] text-outline">edit</span>
+                        </button>
+                      )}
+                    </td>
+                    {wholesaleEnabled ? (
+                      <td className="px-3 py-space-sm whitespace-nowrap text-on-surface-variant">
+                        {p.wholesalePrice ? priceUzs(p.wholesalePrice) : "—"}
+                      </td>
+                    ) : null}
                     <td className="px-3 py-space-sm whitespace-nowrap">
                       <div className="flex items-center gap-1">
                         <button
@@ -503,12 +685,27 @@ export default function AdminCatalog() {
                     </td>
                     <td className="px-3 py-space-sm whitespace-nowrap">
                       <button
-                        className={`px-2 py-0.5 rounded font-label-sm text-label-sm transition-colors ${
+                        type="button"
+                        disabled={busyId === p.id || demoMode}
+                        onClick={() => toggleStockStatus(p)}
+                        title={p.stockStatus === "out_of_stock" ? "Omborda mavjud deb belgilash" : "Tugagan deb belgilash"}
+                        className={`px-2 py-0.5 rounded font-label-sm text-label-sm transition-colors disabled:opacity-50 ${
+                          p.stockStatus === "out_of_stock"
+                            ? "bg-error-container text-on-error-container"
+                            : "bg-secondary-container text-on-secondary-container"
+                        }`}
+                      >
+                        {p.stockStatus === "out_of_stock" ? "Tugagan" : "Mavjud"}
+                      </button>
+                    </td>
+                    <td className="px-3 py-space-sm whitespace-nowrap">
+                      <button
+                        className={`px-2 py-0.5 rounded font-label-sm text-label-sm transition-colors disabled:opacity-50 ${
                           p.status === "faol"
                             ? "bg-secondary-container text-on-secondary-container hover:opacity-80"
                             : "bg-surface-container text-outline hover:bg-surface-container-high"
                         }`}
-                        disabled={busyId === p.id}
+                        disabled={busyId === p.id || demoMode}
                         onClick={() => toggleStatus(p)}
                         title={p.status === "faol" ? "Arxivga o'tkazish" : "Faollashtirish"}
                         type="button"
@@ -520,15 +717,19 @@ export default function AdminCatalog() {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
-                          className="font-label-sm text-label-sm px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high transition-colors"
+                          disabled={demoMode}
+                          className="font-label-sm text-label-sm px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high transition-colors disabled:opacity-50"
                           onClick={() => {
                             setForm({
                               name: `${p.name} (nusxa)`,
+                              brand: p.brand ?? "",
                               sku: "",
                               familyKey: p.familyKey,
                               price: String(p.volumes[1]?.price ?? p.price),
                               price50: String(p.volumes[0]?.price ?? ""),
+                              wholesalePrice: p.wholesalePrice ? String(p.wholesalePrice) : "",
                               stock: String(p.stock),
+                              stockStatus: p.stockStatus ?? "in_stock",
                               longevity: p.longevityHours ? String(p.longevityHours) : "",
                               description: p.description,
                               image: p.image,
@@ -546,16 +747,20 @@ export default function AdminCatalog() {
                         </button>
                         <button
                           type="button"
-                          className="font-label-sm text-label-sm px-2 py-1 rounded bg-surface-container hover:bg-secondary-container transition-colors"
+                          disabled={demoMode}
+                          className="font-label-sm text-label-sm px-2 py-1 rounded bg-surface-container hover:bg-secondary-container transition-colors disabled:opacity-50"
                           onClick={() =>
                             setForm({
                               id: p.id,
                               name: p.name,
+                              brand: p.brand ?? "",
                               sku: p.sku,
                               familyKey: p.familyKey,
                               price: String(p.volumes[1]?.price ?? p.price),
                               price50: String(p.volumes[0]?.price ?? ""),
+                              wholesalePrice: p.wholesalePrice ? String(p.wholesalePrice) : "",
                               stock: String(p.stock),
+                              stockStatus: p.stockStatus ?? "in_stock",
                               longevity: p.longevityHours ? String(p.longevityHours) : "",
                               description: p.description,
                               image: p.image,
@@ -571,7 +776,8 @@ export default function AdminCatalog() {
                         </button>
                         <button
                           type="button"
-                          className="font-label-sm text-label-sm px-2 py-1 rounded bg-error-container text-on-error-container hover:opacity-80 transition-opacity"
+                          disabled={demoMode}
+                          className="font-label-sm text-label-sm px-2 py-1 rounded bg-error-container text-on-error-container hover:opacity-80 transition-opacity disabled:opacity-50"
                           onClick={() => remove(p)}
                         >
                           O&apos;chirish
@@ -614,6 +820,89 @@ export default function AdminCatalog() {
         </div>
       </div>
 
+      {importOpen ? (
+        <div
+          className="fixed inset-0 z-[60] bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-space-md"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !importBusy) setImportOpen(false);
+          }}
+        >
+          <form
+            onSubmit={submitImport}
+            className="w-full max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto bg-surface-container-lowest rounded-lg shadow-xl p-space-lg space-y-space-sm"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline-sm text-headline-sm text-on-surface">CSV / JSON ommaviy import</h2>
+              <button type="button" onClick={() => setImportOpen(false)} className="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center">
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+            <p className="font-body-sm text-body-sm text-on-surface-variant">
+              Ustunlar: <code className="text-on-surface">name, brand, price, price50, size, category, description, image_url, sku, stock, wholesale_price, stock_status, longevity_hours, notes_top, notes_mid, notes_base, notes_image, gender</code>.
+              Bir martada 1000 tagacha mahsulot. SKU mavjud bo&apos;lsa, mahsulot yangilanadi.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                className="inline-flex items-center gap-1.5 px-space-md py-2 rounded bg-surface-container hover:bg-secondary-container font-label-sm text-label-sm transition-colors"
+                href="/products-template.csv"
+                download
+              >
+                <span className="material-symbols-outlined text-[18px]">download</span>
+                products-template.csv shablonini yuklash
+              </a>
+              <label className="inline-flex items-center gap-1.5 px-space-md py-2 rounded bg-surface-container hover:bg-secondary-container font-label-sm text-label-sm cursor-pointer transition-colors">
+                <span className="material-symbols-outlined text-[18px]">upload</span>
+                Fayl tanlash (.csv / .json)
+                <input
+                  className="hidden"
+                  type="file"
+                  accept=".csv,text/csv,.json,application/json"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void readImportFile(file);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+            <label className="block font-label-sm text-label-sm text-on-surface">
+              CSV yoki JSON matni
+              <textarea
+                className="mt-1 w-full bg-surface-container-low px-space-md py-2 rounded-lg font-body-sm text-body-sm focus:outline-none resize-y"
+                rows={10}
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                placeholder={"name,brand,price,category,description,image_url\nOud Royale,Aura Parfum Demo,450000,oud,Tavsif,/images/products/img/Dropped_Image.png"}
+              />
+            </label>
+            {importErrors.length ? (
+              <ul className="bg-error-container/50 text-on-error-container rounded p-space-sm font-label-sm text-label-sm space-y-1 max-h-32 overflow-y-auto">
+                {importErrors.map((item, i) => (
+                  <li key={`${item}-${i}`}>• {item}</li>
+                ))}
+              </ul>
+            ) : null}
+            {importResult ? (
+              <p className="font-body-sm text-body-sm text-tertiary">
+                Import yakunlandi: {importResult.imported} ta ({importResult.created} yangi, {importResult.updated} yangilangan).
+              </p>
+            ) : null}
+            <div className="flex justify-end gap-space-sm pt-space-xs">
+              <button type="button" onClick={() => setImportOpen(false)} className="px-space-md py-2 rounded font-label-md text-label-md bg-surface-container">
+                Yopish
+              </button>
+              <button
+                type="submit"
+                disabled={importBusy || demoMode}
+                className="px-space-md py-2 rounded font-label-md text-label-md bg-primary text-on-primary disabled:opacity-60"
+              >
+                {importBusy ? "Import qilinmoqda…" : "Importni boshlash"}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
+
       {form ? (
         <div
           className="fixed inset-0 z-[60] bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-space-md"
@@ -637,8 +926,17 @@ export default function AdminCatalog() {
                 className="mt-1 w-full bg-surface-container-low px-space-md py-2 rounded-lg font-body-md focus:outline-none"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Masalan: Le Gemme Tygar"
+                placeholder="Masalan: Oud Royale"
                 required
+              />
+            </label>
+            <label className="block font-label-sm text-label-sm text-on-surface">
+              Brend <span className="text-outline font-normal">(ixtiyoriy)</span>
+              <input
+                className="mt-1 w-full bg-surface-container-low px-space-md py-2 rounded-lg font-body-md focus:outline-none"
+                value={form.brand}
+                onChange={(e) => setForm({ ...form, brand: e.target.value })}
+                placeholder="Masalan: Aura Parfum"
               />
             </label>
             <div className="grid grid-cols-2 gap-space-sm">
@@ -696,6 +994,30 @@ export default function AdminCatalog() {
                   required
                 />
               </label>
+              <label className="block font-label-sm text-label-sm text-on-surface">
+                Ombor holati
+                <select
+                  className="mt-1 w-full bg-surface-container-low px-space-md py-2 rounded-lg font-body-md focus:outline-none"
+                  value={form.stockStatus}
+                  onChange={(e) => setForm({ ...form, stockStatus: e.target.value })}
+                >
+                  <option value="in_stock">Mavjud (in_stock)</option>
+                  <option value="out_of_stock">Tugagan (out_of_stock)</option>
+                </select>
+              </label>
+              {wholesaleEnabled ? (
+                <label className="block font-label-sm text-label-sm text-on-surface">
+                  Optom narxi (so&apos;m)
+                  <input
+                    type="number"
+                    min={1}
+                    className="mt-1 w-full bg-surface-container-low px-space-md py-2 rounded-lg font-body-md focus:outline-none"
+                    value={form.wholesalePrice}
+                    onChange={(e) => setForm({ ...form, wholesalePrice: e.target.value })}
+                    placeholder="Ixtiyoriy"
+                  />
+                </label>
+              ) : null}
               <label className="block font-label-sm text-label-sm text-on-surface">
                 Necha soatgacha turadi? <span className="text-error">*</span>
                 <input
@@ -835,11 +1157,11 @@ export default function AdminCatalog() {
               <button type="button" onClick={() => setForm(null)} className="px-space-md py-2 rounded font-label-md text-label-md bg-surface-container">
                 Bekor qilish
               </button>
-              <button type="submit" value="close" disabled={busy} className="px-space-md py-2 rounded font-label-md text-label-md bg-primary text-on-primary disabled:opacity-60">
+              <button type="submit" value="close" disabled={busy || demoMode} className="px-space-md py-2 rounded font-label-md text-label-md bg-primary text-on-primary disabled:opacity-60">
                 {busy ? "Saqlanmoqda…" : "Saqlash"}
               </button>
               {!form.id ? (
-                <button type="submit" value="again" disabled={busy} className="px-space-md py-2 rounded font-label-md text-label-md bg-secondary-container text-on-secondary-container disabled:opacity-60">
+                <button type="submit" value="again" disabled={busy || demoMode} className="px-space-md py-2 rounded font-label-md text-label-md bg-secondary-container text-on-secondary-container disabled:opacity-60">
                   {busy ? "Saqlanmoqda…" : "Saqlash va yana"}
                 </button>
               ) : null}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useRealtime } from "@/components/admin/useRealtime";
+import { useSiteSettings } from "@/lib/settings-context";
 
 const MENU = [
   { key: "dashboard", href: "/atelier", icon: "dashboard", label: "Boshqaruv Paneli" },
@@ -28,6 +29,7 @@ export default function AdminShell({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const { settings, demoMode } = useSiteSettings();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [catalogTotal, setCatalogTotal] = useState<number | null>(null);
@@ -95,9 +97,9 @@ export default function AdminShell({
         }`}
       >
         <div className="flex flex-col">
-          <Link href="/atelier" onClick={() => setMenuOpen(false)} className="h-20 flex items-center px-space-lg bg-surface-container-lowest" aria-label="XonAtir Parfum">
+          <Link href="/atelier" onClick={() => setMenuOpen(false)} className="h-20 flex items-center px-space-lg bg-surface-container-lowest" aria-label={settings.shopName}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="XonAtir Parfum" className="h-10 w-auto object-contain" src="/images/logo.png" />
+            <img alt={settings.shopName} className="h-10 w-auto object-contain" src={settings.logoUrl} />
           </Link>
           <div className="px-space-md pt-space-lg">
             <div className="px-space-sm pb-space-xs font-label-caps text-label-caps uppercase text-outline tracking-wider">Boshqaruv menyusi</div>
@@ -213,7 +215,14 @@ export default function AdminShell({
         </header>
 
         <main className="relative pt-20 w-full px-space-md sm:px-space-lg bg-surface min-h-screen pb-space-xl">
-          <div className="flex flex-col w-full">{children}</div>
+          <div className="flex flex-col w-full">
+            {demoMode ? (
+              <div className="mt-space-md rounded border border-tertiary/30 bg-secondary-container/60 px-space-md py-2 font-label-sm text-label-sm text-on-secondary-container">
+                Demo rejimi: faqat ko&apos;rish. Katalog, buyurtmalar va sozlamalarni o&apos;zgartirish o&apos;chirilgan.
+              </div>
+            ) : null}
+            {children}
+          </div>
         </main>
       </div>
     </div>

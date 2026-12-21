@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { oauthErrorMessage } from "@/lib/auth-errors";
+import { useSiteSettings } from "@/lib/settings-context";
 
 type Mode = "login" | "register";
 
 export default function AuthScreen({ mode, next }: { mode: Mode; next: string }) {
   const router = useRouter();
+  const { settings } = useSiteSettings();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -55,14 +57,14 @@ export default function AuthScreen({ mode, next }: { mode: Mode; next: string })
         <div className="relative hidden lg:flex flex-col justify-between min-h-[620px] bg-[#2E3327] p-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            alt="XonAtir atirlari"
+            alt={`${settings.shopName} atirlari`}
             className="absolute inset-0 w-full h-full object-cover opacity-70"
             src="/images/login-atelier.jpg"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#20241B]/95 via-[#20241B]/40 to-[#20241B]/50" />
           <div className="relative z-10">
-            <p className="font-label-caps text-label-caps tracking-[0.28em] text-[#E8CE9B] uppercase">XonAtir</p>
-            <p className="font-label-sm text-label-sm tracking-[0.24em] text-[#D8B878]/90 uppercase">Atelier Parfums</p>
+            <p className="font-label-caps text-label-caps tracking-[0.28em] text-[#E8CE9B] uppercase">{settings.shopName}</p>
+            <p className="font-label-sm text-label-sm tracking-[0.24em] text-[#D8B878]/90 uppercase">{settings.tagline}</p>
           </div>
           <div className="relative z-10 space-y-3">
             <span className="inline-flex items-center gap-2 font-label-caps text-label-caps uppercase tracking-[0.22em] text-[#E8CE9B]">
@@ -81,7 +83,7 @@ export default function AuthScreen({ mode, next }: { mode: Mode; next: string })
         <div className="p-8 sm:p-12 lg:p-14 flex flex-col justify-center">
           <div className="lg:hidden flex justify-center mb-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="XonAtir Parfum" className="h-12 w-auto" src="/images/logo.png" />
+            <img alt={settings.shopName} className="h-12 w-auto" src={settings.logoUrl} />
           </div>
           <span className="font-label-caps text-label-caps uppercase tracking-[0.24em] text-[#B08A4A]">
             {isRegister ? "Yangi hisob" : "Xush kelibsiz"}

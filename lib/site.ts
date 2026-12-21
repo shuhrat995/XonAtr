@@ -1,19 +1,14 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://xonatir.uz").replace(/\/+$/, "");
+import { cache } from "react";
+import { normalizeSettings } from "@/lib/settings";
+import { store } from "@/lib/store";
+import type { SiteSettings } from "@/lib/types";
 
-export const SITE_NAME = "XonAtir";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
-export const SITE_TITLE = "XonAtir — mualliflik atirlar atelyesi";
-
-export const SITE_DESCRIPTION =
-  "XonAtir — Xorazmdagi mualliflik atirlar atelyesi. Oud, gulli, yog'och va fresh kompozitsiyalar, 50 va 100 ml hajmda, Xorazm viloyati bo'ylab yetkazib berish.";
-
-export const SITE_CONTACTS = {
-  phone: "+998974574646",
-  email: "concierge@xonatir.uz",
-  address: "Xorazm viloyati, Xonqa tumani, Sud binosi to'g'risi",
-  telegram: "https://t.me/xonatir",
-  instagram: "https://instagram.com/xonatir.parfum",
-};
+/** Brend sozlamalari bazadan olinadi. */
+export const siteSettings = cache(async (): Promise<SiteSettings> => {
+  return normalizeSettings(await store.settings());
+});
 
 export function absoluteUrl(path: string) {
   if (/^https?:\/\//i.test(path)) return path;

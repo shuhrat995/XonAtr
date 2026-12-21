@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/components/admin/AdminShell";
 import { useRealtime } from "@/components/admin/useRealtime";
 import { compactUzs, priceUzs, shortDate } from "@/lib/format";
+import { useSiteSettings } from "@/lib/settings-context";
 import type { StatsResponse } from "@/lib/types";
 
 const MONTHS = [
@@ -35,20 +36,21 @@ function csvCell(value: unknown) {
 
 const STATUS_LABEL: Record<string, string> = {
   yangi: "Yangi",
-  tolangan: "To'langan",
+  tasdiqlangan: "Tasdiqlangan",
   yetkazilmoqda: "Yetkazilmoqda",
-  yopilgan: "Yopilgan",
-  bekor: "Bekor",
+  yakunlangan: "Yakunlangan",
+  bekor: "Bekor qilingan",
 };
 
 export default function AdminDashboard() {
+  const { settings } = useSiteSettings();
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [error, setError] = useState("");
 
   function exportReport() {
     if (!stats) return;
     const rows: (string | number | null)[][] = [
-      ["XonAtir Atelier — hisobot", new Date().toLocaleString("uz-UZ")],
+      [`${settings.shopName} — hisobot`, new Date().toLocaleString("uz-UZ")],
       [],
       ["Ko'rsatkich", "Qiymat"],
       ["Jami nomenklatura", stats.products.total],
@@ -59,7 +61,7 @@ export default function AdminDashboard() {
       ["Bugungi buyurtmalar", stats.revenue.todayOrders],
       ["Umumiy tushum (UZS)", stats.revenue.total],
       ["O'rtacha chek (UZS)", stats.revenue.avgCheck],
-      ["To'langan buyurtmalar soni", stats.revenue.orders],
+      ["Tasdiqlangan buyurtmalar soni", stats.revenue.orders],
       ["Ombor tannarxi (UZS)", stats.inventory.costValue],
       ["Chakana qiymat (UZS)", stats.inventory.retailValue],
       ["Potensial foyda (UZS)", stats.inventory.potentialProfit],
@@ -82,7 +84,7 @@ export default function AdminDashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `xonatir-hisobot-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `atelier-hisobot-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -137,11 +139,11 @@ export default function AdminDashboard() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md mb-space-lg">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="font-label-caps text-label-caps uppercase text-tertiary">XonAtir Atelier Parfums • Bosh Boshqaruv</span>
+            <span className="font-label-caps text-label-caps uppercase text-tertiary">{settings.shopName} • Bosh Boshqaruv</span>
             <span className="w-1.5 h-1.5 rounded-full bg-tertiary" />
             <span className="font-label-caps text-label-caps uppercase text-outline">Haqiqiy Vaqt Tahlili</span>
           </div>
-          <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">Atelier Umumiy Ko&apos;rinishi</h1>
+          <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">Boshqaruv Paneli</h1>
         </div>
         <div className="flex flex-wrap items-center gap-space-sm self-start lg:self-auto">
           <div className="bg-surface-container-lowest px-space-md py-space-xs rounded flex items-center gap-2 whitespace-nowrap shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
@@ -190,7 +192,7 @@ export default function AdminDashboard() {
             icon: "receipt_long",
             value: stats ? priceUzs(stats.revenue.avgCheck) : "…",
             unit: "hisobga",
-            note: "To'langan buyurtmalar bo'yicha",
+            note: "Tasdiqlangan buyurtmalar bo'yicha",
           },
           {
             label: "Kritik Qoldiq",

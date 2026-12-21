@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useSiteSettings } from "@/lib/settings-context";
 
 /** Atelye uchun maxfiy login/parol formasi. Havolalar va ro'yxatdan o'tish yo'q. */
 export default function AdminLoginScreen({ next }: { next: string }) {
   const router = useRouter();
+  const { settings } = useSiteSettings();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -40,10 +42,10 @@ export default function AdminLoginScreen({ next }: { next: string }) {
       >
         <div className="flex items-center gap-3 mb-space-md">
           <span className="w-9 h-9 rounded-full border border-[#D8B878]/60 flex items-center justify-center text-[#8a6d34] font-headline-sm text-headline-sm">
-            X
+            {(settings.shopName.trim()[0] ?? "A").toUpperCase()}
           </span>
           <div>
-            <p className="font-label-caps text-label-caps tracking-[0.28em] uppercase text-on-surface-variant">XonAtir</p>
+            <p className="font-label-caps text-label-caps tracking-[0.28em] uppercase text-on-surface-variant">{settings.shopName}</p>
             <p className="font-label-sm text-label-sm tracking-[0.24em] uppercase text-tertiary">Atelier</p>
           </div>
         </div>

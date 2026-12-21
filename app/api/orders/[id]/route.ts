@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentAdmin } from "@/lib/auth-server";
 import { publishRealtime } from "@/lib/realtime";
-import { forbidden, isSameOrigin } from "@/lib/security";
+import { demoReadOnly, forbidden, isReadOnlyDemo, isSameOrigin } from "@/lib/security";
 import { deleteOrderTx, store, updateOrderTx } from "@/lib/store";
 import type { OrderStatus } from "@/lib/types";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-const STATUSES: OrderStatus[] = ["yangi", "tolangan", "yetkazilmoqda", "yopilgan", "bekor"];
+const STATUSES: OrderStatus[] = ["yangi", "tasdiqlangan", "yetkazilmoqda", "yakunlangan", "bekor"];
 
 async function resolveOrderId(idOrCode: string) {
   const orders = await store.orders();
@@ -27,6 +27,7 @@ export async function GET(_request: Request, ctx: Ctx) {
 
 export async function PATCH(request: Request, ctx: Ctx) {
   if (!isSameOrigin(request)) return forbidden();
+  if (isReadOnlyDemo()) return demoReadOnly();
   if (!(await currentAdmin())) return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   const { id } = await ctx.params;
   const body = await request.json().catch(() => null);
@@ -46,24 +47,25 @@ export async function PATCH(request: Request, ctx: Ctx) {
   });
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
 
-  await publishRealtime("xonatir_orders");
-  await publishRealtime("xonatir_products");
+  await publishRealtime("atelier_orders");
+  await publishRealtime("atelier_products");
   return NextResponse.json(result.order, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function DELETE(request: Request, ctx: Ctx) {
   if (!isSameOrigin(request)) return forbidden();
+  if (isReadOnlyDemo()) return demoReadOnly();
   if (!(await currentAdmin())) return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   const { id } = await ctx.params;
 
   const orderId = await resolveOrderId(id);
   if (!orderId) return NextResponse.json({ error: "Buyurtma topilmadi" }, { status: 404 });
 
-  // Yetkazilgan (yopilgan) buyurtma o'chirilganda tovar omborga qaytmaydi: u allaqachon mijozda.
+  // Yetkazilgan (yakunlangan) buyurtma o'chirilganda tovar omborga qaytmaydi: u allaqachon mijozda.
   const result = await deleteOrderTx(orderId);
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
 
-  await publishRealtime("xonatir_orders");
-  await publishRealtime("xonatir_products");
+  await publishRealtime("atelier_orders");
+  await publishRealtime("atelier_products");
   return NextResponse.json({ ok: true, deleted: result.deleted }, { headers: { "Cache-Control": "no-store" } });
 }

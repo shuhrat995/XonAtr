@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAdmin } from "@/lib/auth-server";
 import { saveMedia } from "@/lib/media";
-import { forbidden, isSameOrigin } from "@/lib/security";
+import { demoReadOnly, forbidden, isReadOnlyDemo, isSameOrigin } from "@/lib/security";
 import sharp from "sharp";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return forbidden();
+  if (isReadOnlyDemo()) return demoReadOnly();
   if (!(await currentAdmin())) return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");

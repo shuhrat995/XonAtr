@@ -3,13 +3,14 @@ import productsSeed from "@/data/products.json";
 import ordersSeed from "@/data/orders.json";
 import profilesSeed from "@/data/profiles.json";
 import settingsSeed from "@/data/settings.json";
-import type { CustomerProfileRecord, Order, Product, SiteSettings } from "@/lib/types";
+import { normalizeSettings } from "@/lib/settings";
+import type { CustomerProfileRecord, Order, Product } from "@/lib/types";
 
 type Sql = ReturnType<typeof postgres>;
 
 declare global {
-  var __xonatirSql: Sql | undefined;
-  var __xonatirReady: Promise<Sql> | undefined;
+  var __atelierSql: Sql | undefined;
+  var __atelierReady: Promise<Sql> | undefined;
 }
 
 const SCHEMA = `
@@ -88,11 +89,28 @@ async function migrate(sql: Sql) {
   await sql.unsafe(SCHEMA);
   await sql`delete from rate_limits where reset_at < now()`;
 
+  // Eski buyurtma holatlarini yangi oqimga moslashtirish (bir marta, idempotent).
+  await sql`update orders set doc = jsonb_set(doc, '{status}', '"tasdiqlangan"') where doc->>'status' = 'tolangan'`;
+  await sql`update orders set doc = jsonb_set(doc, '{status}', '"yakunlangan"') where doc->>'status' = 'yopilgan'`;
+
+  // Eski sxemadagi (brend maydonlarisiz) sozlamalar neytral standartlarga almashtiriladi.
+  const [legacySettings] = await sql`select doc from settings where id = 'site' limit 1`;
+  if (legacySettings) {
+    const raw = legacySettings.doc as Record<string, unknown> | null;
+    if (!raw || typeof raw !== "object" || typeof raw.shopName !== "string" || !raw.shopName.trim()) {
+      await sql`update settings set doc = ${sql.json(normalizeSettings({}))} where id = 'site'`;
+    }
+  }
+
   const [{ count: productCount }] = await sql`select count(*)::int as count from products`;
   if (Number(productCount) === 0) {
     const rows = productsSeed as unknown as Product[];
     for (const product of rows) {
-      await sql`insert into products (id, doc) values (${product.id}, ${sql.json(product)}) on conflict (id) do nothing`;
+      const doc = {
+        ...product,
+        stockStatus: product.stockStatus ?? (product.stock > 0 ? "in_stock" : "out_of_stock"),
+      };
+      await sql`insert into products (id, doc) values (${product.id}, ${sql.json(doc)}) on conflict (id) do nothing`;
     }
   }
 
@@ -114,7 +132,7 @@ async function migrate(sql: Sql) {
 
   const [{ count: settingsCount }] = await sql`select count(*)::int as count from settings`;
   if (Number(settingsCount) === 0) {
-    const doc = settingsSeed as unknown as SiteSettings;
+    const doc = normalizeSettings(settingsSeed);
     await sql`insert into settings (id, doc) values ('site', ${sql.json(doc)}) on conflict (id) do nothing`;
   }
 }
@@ -124,8 +142,8 @@ export function database(): Sql {
   if (!url) {
     throw new Error("DATABASE_URL sozlanmagan. Vercel va lokal muhitda Postgres ulanish satrini qo'shing.");
   }
-  if (!globalThis.__xonatirSql) {
-    globalThis.__xonatirSql = postgres(url, {
+  if (!globalThis.__atelierSql) {
+    globalThis.__atelierSql = postgres(url, {
       max: Number(process.env.DATABASE_POOL_MAX) || 3,
       idle_timeout: 20,
       connect_timeout: 15,
@@ -133,18 +151,18 @@ export function database(): Sql {
       onnotice: () => undefined,
     });
   }
-  return globalThis.__xonatirSql;
+  return globalThis.__atelierSql;
 }
 
 export function db(): Promise<Sql> {
-  if (!globalThis.__xonatirReady) {
+  if (!globalThis.__atelierReady) {
     const sql = database();
-    globalThis.__xonatirReady = migrate(sql)
+    globalThis.__atelierReady = migrate(sql)
       .then(() => sql)
       .catch((error) => {
-        globalThis.__xonatirReady = undefined;
+        globalThis.__atelierReady = undefined;
         throw error;
       });
   }
-  return globalThis.__xonatirReady;
+  return globalThis.__atelierReady;
 }

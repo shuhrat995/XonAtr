@@ -1,6 +1,6 @@
-# XonAtir — Vercel'ga chiqarish va xavfsizlik sozlamalari
+# White-label atir do'koni — Vercel'ga chiqarish va xavfsizlik sozlamalari
 
-Sayt endi `data/*.json` fayllarida emas, **PostgreSQL** bazasida ishlaydi. Baza jadvallari
+Sayt `data/*.json` fayllaridagi neytral demo katalog bilan boshlanadi, keyin **PostgreSQL** bazasida ishlaydi. Baza jadvallari
 birinchi so'rovda avtomatik yaratiladi va mavjud katalog bir marta ko'chiriladi.
 
 ## 1. Baza yaratish
@@ -26,6 +26,10 @@ vercel env add ADMIN_LOGIN_EMAIL
 vercel env add GOOGLE_CLIENT_ID
 vercel env add GOOGLE_CLIENT_SECRET
 vercel env add NEXT_PUBLIC_SITE_URL
+# Ixtiyoriy:
+# vercel env add DEMO_MODE
+# vercel env add TELEGRAM_BOT_TOKEN
+# vercel env add TELEGRAM_ADMIN_CHAT_ID
 vercel --prod
 ```
 
@@ -43,10 +47,12 @@ vercel --prod
 6. Google OAuth ekranida **Testing** rejimida bo'lsangiz, test foydalanuvchilarini qo'shing yoki
    **Publish app** qiling. Aks holda Google `access_blocked` qaytaradi.
 
-## 4. Admin panel
+## 4. Admin panel va white-label sozlash
 
 - **Maxfiy login:** `/atelier/login` → login + parol (`ADMIN_LOGIN_USERNAME`, `ADMIN_LOGIN_PASSWORD`). Kirgach `ADMIN_LOGIN_EMAIL` hisobiga sessiya ochiladi. Parolni hech qayerda e'lon qilmang; almashtirish uchun env qiymatini o'zgartirib, serverni qayta ishga tushiring.
 - **Muqobil:** `ADMIN_EMAILS` ro'yxatidagi email bilan `/kirish` dan (Google yoki parol) kirish ham admin panelni ochadi.
+- **Brend sozlamalari:** `/atelier/sozlamalar` da do'kon nomi, logotip, favicon, ranglar, aloqa, viloyatlar va optom narx rejimini o'zgartiring — kodni qayta build qilish shart emas.
+- **Demo rejim:** `DEMO_MODE=true` qo'yilsa admin panel faqat o'qish rejimida ishlaydi.
 
 ## 5. Xavfsizlik (allaqachon yoqilgan)
 
@@ -80,4 +86,7 @@ vercel --prod
 - [ ] `curl -I https://DOMEN` da `content-security-policy` va `strict-transport-security` bor
 - [ ] `sitemap.xml` va `robots.txt` haqiqiy domenni ko'rsatadi (`NEXT_PUBLIC_SITE_URL`)
 - [ ] Admin panelda yangi buyurtma sahifani yangilamasdan paydo bo'ladi (SSE)
-- [ ] `/api/products` javobida `cost` maydoni yo'q (faqat admin sessiyasida bor)
+- [ ] `/api/products` javobida `cost` va `wholesalePrice` maydonlari yo'q (faqat admin sessiyasida bor)
+- [ ] `/atelier/sozlamalar` da o'zgartirilgan nom/rang/telefon sayt, footer va huquqiy sahifalarda darhol ko'rinadi
+- [ ] `/atelier/katalog` orqali CSV/JSON import va `products-template.csv` yuklab olish ishlaydi
+- [ ] `DEMO_MODE=true` da admin mutatsiyalari 403 qaytaradi

@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AdminLoginScreen from "@/components/admin/AdminLoginScreen";
 import { currentAdmin } from "@/lib/auth-server";
+import { siteSettings } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Atelier kirish — XonAtir",
-  robots: { index: false, follow: false, nocache: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await siteSettings();
+  return {
+    title: `Atelier kirish — ${settings.shopName}`,
+    robots: { index: false, follow: false, nocache: true },
+  };
+}
 
 export const dynamic = "force-dynamic";
 

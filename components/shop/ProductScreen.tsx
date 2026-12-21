@@ -7,17 +7,22 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import { useCart } from "@/lib/cart";
 import { priceUzs } from "@/lib/format";
 import { readProfile } from "@/lib/profile";
-import { DELIVERY_REGION, XORAZM_DISTRICTS } from "@/lib/regions";
+import { citiesForRegion, regionGroups } from "@/lib/regions";
+import { useSiteSettings } from "@/lib/settings-context";
 import type { Product } from "@/lib/types";
 
 export default function ProductScreen({ product }: { product: Product }) {
   const { add } = useCart();
+  const { settings } = useSiteSettings();
+  const groups = regionGroups(settings.regions);
   const [ml, setMl] = useState(product.volumes[1]?.ml ?? product.volumes[0].ml);
   const [activeImage, setActiveImage] = useState(product.image);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("+998");
-  const [district, setDistrict] = useState(XORAZM_DISTRICTS[0]);
+  const [region, setRegion] = useState(groups[0]?.name ?? "");
+  const [district, setDistrict] = useState(groups[0]?.cities[0] ?? "");
   const [address, setAddress] = useState("");
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -32,11 +37,21 @@ export default function ProductScreen({ product }: { product: Product }) {
 
   useEffect(() => {
     const profile = readProfile();
-    if (profile?.phone) setPhone(profile.phone);
-    if (profile?.district && XORAZM_DISTRICTS.includes(profile.district)) setDistrict(profile.district);
-  }, []);
+    if (!profile) return;
+    if (profile.phone) setPhone(profile.phone);
+    const allowed = regionGroups(settings.regions);
+    const matchedGroup =
+      (profile.region ? allowed.find((g) => g.name === profile.region) : undefined) ??
+      allowed.find((g) => g.cities.some((c) => c === profile.district));
+    if (matchedGroup) {
+      setRegion(matchedGroup.name);
+      const cities = citiesForRegion(matchedGroup.name);
+      setDistrict(profile.district && cities.includes(profile.district) ? profile.district : cities[0] ?? "");
+    }
+  }, [settings.regions]);
 
   const volume = product.volumes.find((v) => v.ml === ml) ?? product.volumes[0];
+  const unavailable = product.stock === 0 || product.stockStatus === "out_of_stock";
 
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
@@ -53,8 +68,10 @@ export default function ProductScreen({ product }: { product: Product }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customer: { name, phone },
-          city: DELIVERY_REGION,
-          address: `${district}, ${address.trim()}`,
+          region,
+          district,
+          address: address.trim(),
+          note,
           items: [{ productId: product.id, ml: volume.ml, qty: 1 }],
           source: `Mahsulot sahifasi · ${product.name}`,
         }),
@@ -65,6 +82,7 @@ export default function ProductScreen({ product }: { product: Product }) {
       setName("");
       setPhone("+998");
       setAddress("");
+      setNote("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Xatolik yuz berdi");
     } finally {
@@ -92,7 +110,7 @@ export default function ProductScreen({ product }: { product: Product }) {
               </div>
               <div className="hidden sm:flex items-center gap-space-xs text-primary font-label-caps text-label-caps uppercase bg-secondary-container/50 px-space-sm py-1 rounded">
                 <span className="material-symbols-outlined text-[14px]">auto_awesome</span>
-                <span>Qoldiq: {product.stock} ta · {product.sku}</span>
+                <span>{unavailable ? "Tugagan" : `Qoldiq: ${product.stock} ta`} · {product.sku}</span>
               </div>
             </div>
 
@@ -190,7 +208,7 @@ export default function ProductScreen({ product }: { product: Product }) {
                 <div className="space-y-space-xs">
                   <div className="inline-flex items-center gap-1.5 px-space-sm py-1 bg-secondary-container/60 rounded text-on-secondary-container">
                     <span className="material-symbols-outlined text-[16px] text-tertiary">crown</span>
-                    <span className="font-label-caps text-label-caps uppercase tracking-widest">XonAtir Privé Collection</span>
+                    <span className="font-label-caps text-label-caps uppercase tracking-widest">{product.brand || settings.shopName}</span>
                   </div>
                   <h1 className="font-headline-lg text-headline-lg text-on-surface pt-space-xs font-normal">{product.name}</h1>
                   <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
@@ -292,21 +310,45 @@ export default function ProductScreen({ product }: { product: Product }) {
                         <span className="material-symbols-outlined absolute right-space-sm top-1/2 -translate-y-1/2 text-outline text-[18px]">call</span>
                       </div>
                     </div>
-                    <div className="space-y-1">
-                      <label className="font-label-sm text-label-sm text-on-surface" htmlFor="clientDistrict">
-                        Yetkazib berish tumani
-                      </label>
-                      <select
-                        className="w-full bg-surface-container-low text-on-surface px-space-md py-space-sm rounded-lg font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary transition-all"
-                        id="clientDistrict"
-                        value={district}
-                        onChange={(e) => setDistrict(e.target.value)}
-                      >
-                        {XORAZM_DISTRICTS.map((d) => (
-                          <option key={d}>{d}</option>
-                        ))}
-                      </select>
-                      <p className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Xorazm viloyati · bepul yetkazish</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                      <div className="space-y-1">
+                        <label className="font-label-sm text-label-sm text-on-surface" htmlFor="clientRegion">
+                          Viloyat
+                        </label>
+                        <select
+                          className="w-full bg-surface-container-low text-on-surface px-space-md py-space-sm rounded-lg font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                          id="clientRegion"
+                          value={region}
+                          onChange={(e) => {
+                            const next = e.target.value;
+                            setRegion(next);
+                            setDistrict(citiesForRegion(next)[0] ?? "");
+                          }}
+                        >
+                          {groups.map((g) => (
+                            <option key={g.name} value={g.name}>
+                              {g.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="font-label-sm text-label-sm text-on-surface" htmlFor="clientDistrict">
+                          Tuman / shahar
+                        </label>
+                        <select
+                          className="w-full bg-surface-container-low text-on-surface px-space-md py-space-sm rounded-lg font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                          id="clientDistrict"
+                          value={district}
+                          onChange={(e) => setDistrict(e.target.value)}
+                        >
+                          {citiesForRegion(region).map((d) => (
+                            <option key={d} value={d}>
+                              {d}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                     <div className="space-y-1">
                       <label className="font-label-sm text-label-sm text-on-surface" htmlFor="clientAddress">
@@ -326,27 +368,40 @@ export default function ProductScreen({ product }: { product: Product }) {
                       </div>
                       <p className="font-label-sm text-label-sm text-outline">Ko&apos;cha, uy va xonadon raqamini aniq yozing.</p>
                     </div>
+                    <div className="space-y-1">
+                      <label className="font-label-sm text-label-sm text-on-surface" htmlFor="clientNote">
+                        Izoh (ixtiyoriy)
+                      </label>
+                      <input
+                        className="w-full bg-surface-container-low text-on-surface placeholder:text-outline/70 px-space-md py-space-sm rounded-lg font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                        id="clientNote"
+                        placeholder="Masalan: 18:00 dan keyin yetkazing"
+                        type="text"
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                      />
+                    </div>
                     <div className="flex items-baseline justify-between pt-space-xs">
                       <div className="space-y-0.5">
                         <span className="font-label-caps text-label-caps uppercase text-on-surface-variant">Jami To&apos;lov:</span>
                         <div className="font-headline-md text-headline-md text-on-surface font-semibold">{priceUzs(volume.price)}</div>
                       </div>
                       <div className="text-right">
-                        <span className="font-label-sm text-label-sm text-tertiary font-medium">Yetkazish: Xorazm bo&apos;ylab bepul</span>
+                        <span className="font-label-sm text-label-sm text-tertiary font-medium">Yetkazish: {region}</span>
                       </div>
                     </div>
                     <button
                       className="w-full bg-primary hover:bg-secondary text-on-primary font-label-md text-label-md uppercase tracking-widest py-space-md rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-space-xs active:scale-[0.99] disabled:opacity-60"
                       type="submit"
-                      disabled={busy || product.stock === 0}
+                      disabled={busy || unavailable}
                     >
                       <span className="material-symbols-outlined text-[20px]">shopping_cart_checkout</span>
-                      <span>{busy ? "Yuborilmoqda…" : product.stock === 0 ? "Qoldiqda yo'q" : "1 bosishda buyurtma berish"}</span>
+                      <span>{busy ? "Yuborilmoqda…" : unavailable ? "Qoldiqda yo'q" : "1 bosishda buyurtma berish"}</span>
                     </button>
                     <button
                       className="w-full border border-primary/40 text-primary hover:bg-secondary-container/40 font-label-md text-label-md uppercase tracking-widest py-space-sm rounded-lg transition-all flex items-center justify-center gap-space-xs disabled:opacity-50 disabled:cursor-not-allowed"
                       type="button"
-                      disabled={product.stock === 0}
+                      disabled={unavailable}
                       onClick={() => {
                         add({
                           productId: product.id,
@@ -384,14 +439,14 @@ export default function ProductScreen({ product }: { product: Product }) {
                     <span className="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5">verified</span>
                     <div>
                       <h4 className="font-body-md text-body-md font-medium text-on-surface">100% Original Frantsiya &amp; Shveytsariya Konsentratlari</h4>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">XonAtir mahsulotlari Grasse shahrining tabiiy moylari asosida atelyeda quyiladi.</p>
+                      <p className="font-body-sm text-body-sm text-on-surface-variant">{settings.shopName} mahsulotlari sifatli konsentratlar asosida tayyorlanadi.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-space-sm">
                     <span className="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5">rocket_launch</span>
                     <div>
                       <h4 className="font-body-md text-body-md font-medium text-on-surface">Dastafka: Egasi O&apos;zi Yetkazadi</h4>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">Yetkazib berishni do&apos;kon egasi shaxsan o&apos;zi yoki taksi orqali amalga oshiradi. Odatda 24 soat ichida Xorazm viloyati bo&apos;ylab qo&apos;lingizda bo&apos;ladi.</p>
+                      <p className="font-body-sm text-body-sm text-on-surface-variant">Yetkazib berishni do&apos;kon egasi shaxsan o&apos;zi yoki taksi orqali amalga oshiradi. Odatda 24 soat ichida tanlangan viloyat bo&apos;ylab qo&apos;lingizda bo&apos;ladi.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-space-sm">

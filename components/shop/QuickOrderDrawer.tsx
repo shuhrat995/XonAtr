@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { priceUzs } from "@/lib/format";
-import { profileAddress, readProfile } from "@/lib/profile";
-import { DELIVERY_REGION } from "@/lib/regions";
+import { readProfile } from "@/lib/profile";
+import { citiesForRegion, regionGroups } from "@/lib/regions";
+import { useSiteSettings } from "@/lib/settings-context";
 import type { Product } from "@/lib/types";
 
 type Props = {
@@ -13,9 +14,14 @@ type Props = {
 };
 
 export default function QuickOrderDrawer({ product, onClose, onPlaced }: Props) {
+  const { settings } = useSiteSettings();
+  const groups = regionGroups(settings.regions);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("+998");
+  const [region, setRegion] = useState(groups[0]?.name ?? "");
+  const [district, setDistrict] = useState(groups[0]?.cities[0] ?? "");
   const [address, setAddress] = useState("");
+  const [note, setNote] = useState("");
   const [ml, setMl] = useState<number>(100);
   const [qty, setQty] = useState(1);
   const [error, setError] = useState("");
@@ -25,9 +31,17 @@ export default function QuickOrderDrawer({ product, onClose, onPlaced }: Props) 
     const profile = readProfile();
     if (!profile) return;
     if (profile.phone) setPhone(profile.phone);
-    const address = profileAddress(profile);
-    if (address) setAddress(address);
-  }, []);
+    if (profile.street) setAddress(profile.street);
+    const allowed = regionGroups(settings.regions);
+    const matchedGroup =
+      (profile.region ? allowed.find((g) => g.name === profile.region) : undefined) ??
+      allowed.find((g) => g.cities.some((c) => c === profile.district));
+    if (matchedGroup) {
+      setRegion(matchedGroup.name);
+      const cities = citiesForRegion(matchedGroup.name);
+      setDistrict(profile.district && cities.includes(profile.district) ? profile.district : cities[0] ?? "");
+    }
+  }, [settings.regions]);
 
   useEffect(() => {
     if (product) {
@@ -59,9 +73,12 @@ export default function QuickOrderDrawer({ product, onClose, onPlaced }: Props) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customer: { name, phone },
-          city: DELIVERY_REGION,
+          region,
+          district,
           address,
+          note,
           items: [{ productId: product.id, ml: volume.ml, qty }],
+          source: "Tezkor buyurtma",
         }),
       });
       const data = await res.json();
@@ -70,7 +87,8 @@ export default function QuickOrderDrawer({ product, onClose, onPlaced }: Props) 
       const profile = readProfile();
       setName("");
       setPhone(profile?.phone || "+998");
-      setAddress(profileAddress(profile));
+      setAddress(profile?.street || "");
+      setNote("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Xatolik yuz berdi");
     } finally {
@@ -163,13 +181,53 @@ export default function QuickOrderDrawer({ product, onClose, onPlaced }: Props) 
               onChange={(e) => setPhone(e.target.value)}
               required
             />
+            <div className="grid grid-cols-2 gap-space-sm">
+              <select
+                aria-label="Viloyat"
+                className="w-full px-space-md py-3 bg-surface-container-lowest text-on-surface text-body-md rounded-sm focus:outline-none"
+                value={region}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setRegion(next);
+                  setDistrict(citiesForRegion(next)[0] ?? "");
+                }}
+                required
+              >
+                {groups.map((g) => (
+                  <option key={g.name} value={g.name}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Tuman yoki shahar"
+                className="w-full px-space-md py-3 bg-surface-container-lowest text-on-surface text-body-md rounded-sm focus:outline-none"
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                required
+              >
+                {citiesForRegion(region).map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
             <input
               className="w-full px-space-md py-3 bg-surface-container-lowest text-on-surface text-body-md rounded-sm placeholder:text-on-surface-variant/40 focus:outline-none"
-              placeholder="Yetkazib berish manzili (shahar, ko'cha, xonadon)"
+              placeholder="Aniq manzil: ko'cha, uy, xonadon"
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               required
+              minLength={5}
+            />
+            <input
+              className="w-full px-space-md py-3 bg-surface-container-lowest text-on-surface text-body-md rounded-sm placeholder:text-on-surface-variant/40 focus:outline-none"
+              placeholder="Izoh (ixtiyoriy)"
+              type="text"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
             />
           </div>
 

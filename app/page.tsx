@@ -1,27 +1,33 @@
 import type { Metadata } from "next";
 import HomeScreen from "@/components/home/HomeScreen";
-import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
+import { absoluteUrl, siteSettings } from "@/lib/site";
+import { siteTitle } from "@/lib/settings";
 
-export const metadata: Metadata = {
-  title: SITE_TITLE,
-  description: SITE_DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    url: "/",
-    siteName: "XonAtir",
-    locale: "uz_UZ",
-    type: "website",
-    images: [{ url: "/images/products/img/ombre-nomade.webp", alt: "XonAtir atirlar kolleksiyasi" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: ["/images/products/img/ombre-nomade.webp"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await siteSettings();
+  const title = siteTitle(settings);
+  const image = absoluteUrl(settings.logoUrl);
+  return {
+    title,
+    description: settings.description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title,
+      description: settings.description,
+      url: "/",
+      siteName: settings.shopName,
+      locale: "uz_UZ",
+      type: "website",
+      images: [{ url: image, alt: settings.shopName }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: settings.description,
+      images: [image],
+    },
+  };
+}
 
 export default function Page() {
   return <HomeScreen />;

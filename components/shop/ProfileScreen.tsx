@@ -6,12 +6,16 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import AccountPanel from "@/components/shop/AccountPanel";
 import { readProfile, saveProfile, saveProfileRemote } from "@/lib/profile";
-import { XORAZM_DISTRICTS } from "@/lib/regions";
+import { citiesForRegion, regionGroups } from "@/lib/regions";
+import { useSiteSettings } from "@/lib/settings-context";
 
 export default function ProfileScreen() {
+  const { settings } = useSiteSettings();
+  const groups = regionGroups(settings.regions);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("+998");
-  const [district, setDistrict] = useState(XORAZM_DISTRICTS[0]);
+  const [region, setRegion] = useState(groups[0]?.name ?? "");
+  const [district, setDistrict] = useState(groups[0]?.cities[0] ?? "");
   const [street, setStreet] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -23,11 +27,19 @@ export default function ProfileScreen() {
     if (profile) {
       if (profile.name) setName(profile.name);
       if (profile.phone) setPhone(profile.phone);
-      if (profile.district && XORAZM_DISTRICTS.includes(profile.district)) setDistrict(profile.district);
       if (profile.street) setStreet(profile.street);
+      const allowed = regionGroups(settings.regions);
+      const matchedGroup =
+        (profile.region ? allowed.find((g) => g.name === profile.region) : undefined) ??
+        allowed.find((g) => g.cities.some((c) => c === profile.district));
+      if (matchedGroup) {
+        setRegion(matchedGroup.name);
+        const cities = citiesForRegion(matchedGroup.name);
+        setDistrict(profile.district && cities.includes(profile.district) ? profile.district : cities[0] ?? "");
+      }
     }
     setLoaded(true);
-  }, []);
+  }, [settings.regions]);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -41,7 +53,7 @@ export default function ProfileScreen() {
       setError("Ko'cha, uy va xonadon raqamini kiriting.");
       return;
     }
-    const next = { name: name.trim(), phone: phone.trim(), district, street: street.trim() };
+    const next = { name: name.trim(), phone: phone.trim(), region, district, street: street.trim() };
     saveProfile(next);
     setError("");
     setSaved(true);
@@ -112,23 +124,49 @@ export default function ProfileScreen() {
                 />
               </div>
 
-              <div>
-                <label className="block font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant" htmlFor="profile-district">
-                  Tuman / Shahar *
-                </label>
-                <select
-                  className="w-full bg-surface-container-low text-on-surface px-space-md py-3 rounded-DEFAULT font-body-md text-body-md focus:outline-none"
-                  id="profile-district"
-                  value={district}
-                  onChange={(event) => {
-                    setDistrict(event.target.value);
-                    setSaved(false);
-                  }}
-                >
-                  {XORAZM_DISTRICTS.map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                <div>
+                  <label className="block font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant" htmlFor="profile-region">
+                    Viloyat *
+                  </label>
+                  <select
+                    className="w-full bg-surface-container-low text-on-surface px-space-md py-3 rounded-DEFAULT font-body-md text-body-md focus:outline-none"
+                    id="profile-region"
+                    value={region}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setRegion(next);
+                      setDistrict(citiesForRegion(next)[0] ?? "");
+                      setSaved(false);
+                    }}
+                  >
+                    {groups.map((group) => (
+                      <option key={group.name} value={group.name}>
+                        {group.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant" htmlFor="profile-district">
+                    Tuman / Shahar *
+                  </label>
+                  <select
+                    className="w-full bg-surface-container-low text-on-surface px-space-md py-3 rounded-DEFAULT font-body-md text-body-md focus:outline-none"
+                    id="profile-district"
+                    value={district}
+                    onChange={(event) => {
+                      setDistrict(event.target.value);
+                      setSaved(false);
+                    }}
+                  >
+                    {citiesForRegion(region).map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div>

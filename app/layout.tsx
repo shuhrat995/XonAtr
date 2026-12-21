@@ -1,86 +1,126 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AuthPrompt from "@/components/auth/AuthPrompt";
 import { CartProvider } from "@/lib/cart";
-import { SITE_CONTACTS, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, jsonLd } from "@/lib/site";
+import { isDemoMode, hexToRgbChannels, siteTitle } from "@/lib/settings";
+import { SettingsProvider } from "@/lib/settings-context";
+import { SITE_URL, absoluteUrl, jsonLd, siteSettings } from "@/lib/site";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: SITE_TITLE,
-    template: "%s",
-  },
-  description: SITE_DESCRIPTION,
-  applicationName: SITE_NAME,
-  keywords: [
-    "XonAtir",
-    "atir",
-    "parfyum",
-    "Xorazm atir",
-    "Urganch atir",
-    "oud atir",
-    "ekstrakt atir",
-    "mualliflik atirlar",
-  ],
-  authors: [{ name: SITE_NAME, url: SITE_URL }],
-  creator: SITE_NAME,
-  publisher: SITE_NAME,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "uz_UZ",
-    url: "/",
-    siteName: SITE_NAME,
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: [{ url: "/images/products/img/ombre-nomade.webp", alt: "XonAtir atirlar kolleksiyasi" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: ["/images/products/img/ombre-nomade.webp"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-  },
-  formatDetection: { telephone: true, address: true, email: true },
-};
+// Sozlamalar va katalog bazadan har so'rovda olinadi (admin o'zgartirishi darhol ko'rinadi).
+export const dynamic = "force-dynamic";
 
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: SITE_NAME,
-  url: SITE_URL,
-  logo: `${SITE_URL}/images/logo.png`,
-  description: SITE_DESCRIPTION,
-  telephone: SITE_CONTACTS.phone,
-  email: SITE_CONTACTS.email,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: SITE_CONTACTS.address,
-    addressRegion: "Xorazm viloyati",
-    addressCountry: "UZ",
-  },
-  sameAs: [SITE_CONTACTS.telegram, SITE_CONTACTS.instagram],
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await siteSettings();
+  const title = siteTitle(settings);
+  const image = absoluteUrl(settings.logoUrl);
 
-const websiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: SITE_NAME,
-  url: SITE_URL,
-  inLanguage: "uz",
-  publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-};
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: title,
+      template: "%s",
+    },
+    description: settings.description,
+    applicationName: settings.shopName,
+    keywords: [
+      settings.shopName,
+      settings.tagline,
+      "atir",
+      "parfyum",
+      "mualliflik atirlar",
+      "oud atir",
+      "ekstrakt atir",
+      "parfyumeriya",
+    ].filter(Boolean),
+    authors: [{ name: settings.shopName, url: SITE_URL }],
+    creator: settings.shopName,
+    publisher: settings.shopName,
+    alternates: { canonical: "/" },
+    icons: {
+      icon: [{ url: settings.faviconUrl }],
+      apple: [{ url: settings.logoUrl }],
+    },
+    openGraph: {
+      type: "website",
+      locale: "uz_UZ",
+      url: "/",
+      siteName: settings.shopName,
+      title,
+      description: settings.description,
+      images: [{ url: image, alt: settings.shopName }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: settings.description,
+      images: [image],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    },
+    formatDetection: { telephone: true, address: true, email: true },
+  };
+}
 
-export default function RootLayout({
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await siteSettings();
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor: settings.colors.primary,
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const settings = await siteSettings();
+  const demoMode = isDemoMode();
+
+  const themeStyle = {
+    "--color-primary": settings.colors.primary,
+    "--color-primary-rgb": hexToRgbChannels(settings.colors.primary),
+    "--color-secondary": settings.colors.secondary,
+    "--color-secondary-rgb": hexToRgbChannels(settings.colors.secondary),
+    "--color-tertiary": settings.colors.tertiary,
+    "--color-tertiary-rgb": hexToRgbChannels(settings.colors.tertiary),
+  } as React.CSSProperties;
+
+  const sameAs = [settings.telegram, settings.instagram]
+    .map((value) => value.trim())
+    .filter((value) => /^https?:\/\//i.test(value));
+
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: settings.shopName,
+    url: SITE_URL,
+    logo: absoluteUrl(settings.logoUrl),
+    description: settings.description,
+    telephone: settings.phone,
+    email: settings.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: settings.address,
+      addressCountry: "UZ",
+    },
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: settings.shopName,
+    url: SITE_URL,
+    inLanguage: "uz",
+    publisher: { "@type": "Organization", name: settings.shopName, url: SITE_URL },
+  };
+
   return (
-    <html lang="uz" className="scroll-smooth">
+    <html lang="uz" className="scroll-smooth" style={themeStyle}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -106,10 +146,12 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-surface font-body-md text-on-surface antialiased">
-        <CartProvider>
-          {children}
-          <AuthPrompt />
-        </CartProvider>
+        <SettingsProvider settings={settings} demoMode={demoMode}>
+          <CartProvider>
+            {children}
+            <AuthPrompt />
+          </CartProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

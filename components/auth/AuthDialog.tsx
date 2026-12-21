@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { submitCredentials, type AuthMode } from "@/lib/auth-client";
 import { oauthErrorMessage } from "@/lib/auth-errors";
+import { useSiteSettings } from "@/lib/settings-context";
 
 /**
  * Sahifa ochilganda avtomatik ko'rsatiladigan kirish oynasi.
@@ -11,6 +12,7 @@ import { oauthErrorMessage } from "@/lib/auth-errors";
  */
 export default function AuthDialog({ onAuthenticated }: { onAuthenticated: () => void }) {
   const router = useRouter();
+  const { settings } = useSiteSettings();
   const pathname = usePathname();
   const [mode, setMode] = useState<AuthMode>("login");
   const [name, setName] = useState("");
@@ -66,7 +68,7 @@ export default function AuthDialog({ onAuthenticated }: { onAuthenticated: () =>
       >
         <div className="text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="XonAtir Parfum" className="h-12 w-auto mx-auto" src="/images/logo.png" />
+          <img alt={settings.shopName} className="h-12 w-auto mx-auto" src={settings.logoUrl} />
           <span className="mt-4 block font-label-caps text-label-caps uppercase tracking-[0.24em] text-[#B08A4A]">
             {mode === "register" ? "Yangi hisob" : "Xush kelibsiz"}
           </span>

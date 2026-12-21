@@ -63,6 +63,7 @@ export async function POST(request: Request) {
   const profile = await upsertProfile({
     name: body.name === undefined ? "" : String(body.name),
     phone,
+    region: body.region === undefined ? "" : String(body.region),
     district: body.district === undefined ? "" : String(body.district),
     street: body.street === undefined ? "" : String(body.street),
     note: body.note === undefined ? "" : String(body.note),
@@ -70,7 +71,7 @@ export async function POST(request: Request) {
   });
 
   if (!profile) return NextResponse.json({ error: "Profil saqlanmadi" }, { status: 400 });
-  await publishRealtime("xonatir_profiles");
+  await publishRealtime("atelier_profiles");
   // Mijozning umumiy xarid statistikasi ochiq javobda qaytarilmaydi.
   return NextResponse.json({ ok: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }

@@ -12,7 +12,7 @@ import {
   parseWholeNumber,
 } from "@/lib/catalog-input";
 import { publishRealtime } from "@/lib/realtime";
-import { forbidden, isSameOrigin } from "@/lib/security";
+import { demoReadOnly, forbidden, isReadOnlyDemo, isSameOrigin } from "@/lib/security";
 import { publicProduct, removeProductRow, store, upsertProduct } from "@/lib/store";
 import type { Product } from "@/lib/types";
 
@@ -34,6 +34,7 @@ export async function GET(_request: Request, ctx: Ctx) {
 
 export async function PATCH(request: Request, ctx: Ctx) {
   if (!isSameOrigin(request)) return forbidden();
+  if (isReadOnlyDemo()) return demoReadOnly();
   if (!(await currentAdmin())) return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   const { id } = await ctx.params;
   const body = await request.json().catch(() => null);
@@ -63,6 +64,32 @@ export async function PATCH(request: Request, ctx: Ctx) {
 
   const stock = body.stock !== undefined ? parseWholeNumber(body.stock) : current.stock;
   if (stock === null) return NextResponse.json({ error: "Qoldiq manfiy bo'lmagan butun son bo'lishi kerak" }, { status: 400 });
+
+  let stockStatus = current.stockStatus ?? (current.stock > 0 ? "in_stock" : "out_of_stock");
+  if (body.stockStatus !== undefined) {
+    const parsed = String(body.stockStatus);
+    if (parsed !== "in_stock" && parsed !== "out_of_stock") {
+      return NextResponse.json({ error: "Ombor holati noto'g'ri" }, { status: 400 });
+    }
+    stockStatus = parsed;
+  } else if (body.stock !== undefined) {
+    stockStatus = stock === 0 ? "out_of_stock" : "in_stock";
+  }
+  if (stock === 0) stockStatus = "out_of_stock";
+
+  const brand = body.brand !== undefined ? cleanText(body.brand, 80) || undefined : current.brand;
+
+  let wholesalePrice = current.wholesalePrice;
+  if (body.wholesalePrice !== undefined || body.wholesale_price !== undefined) {
+    const raw = body.wholesalePrice ?? body.wholesale_price;
+    if (raw === null || raw === "") {
+      wholesalePrice = undefined;
+    } else {
+      const parsed = parseMoney(raw, { min: 1 });
+      if (parsed === null) return NextResponse.json({ error: "Optom narxi noto'g'ri" }, { status: 400 });
+      wholesalePrice = parsed;
+    }
+  }
 
   const cost = body.cost !== undefined ? parseMoney(body.cost) : current.cost;
   if (cost === null) return NextResponse.json({ error: "Tannarx noto'g'ri" }, { status: 400 });
@@ -110,6 +137,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
   const next: Product = {
     ...current,
     name,
+    brand,
     sku,
     family: FAMILY_NAMES[familyKey],
     familyKey,
@@ -120,7 +148,9 @@ export async function PATCH(request: Request, ctx: Ctx) {
       { ml: 100, price },
     ],
     cost,
+    wholesalePrice,
     stock,
+    stockStatus,
     status,
     description: body.description !== undefined ? cleanText(body.description, 2000) : current.description,
     image,
@@ -137,12 +167,13 @@ export async function PATCH(request: Request, ctx: Ctx) {
   next.badge = next.stock < 10 ? "Kritik qoldiq" : next.badge === "Kritik qoldiq" ? null : next.badge;
 
   await upsertProduct(next);
-  await publishRealtime("xonatir_products");
+  await publishRealtime("atelier_products");
   return NextResponse.json(next);
 }
 
 export async function DELETE(request: Request, ctx: Ctx) {
   if (!isSameOrigin(request)) return forbidden();
+  if (isReadOnlyDemo()) return demoReadOnly();
   if (!(await currentAdmin())) return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   const { id } = await ctx.params;
   const all = await store.products();
@@ -158,6 +189,6 @@ export async function DELETE(request: Request, ctx: Ctx) {
   }
 
   await removeProductRow(product.id);
-  await publishRealtime("xonatir_products");
+  await publishRealtime("atelier_products");
   return NextResponse.json({ ok: true, deleted: product.id });
 }

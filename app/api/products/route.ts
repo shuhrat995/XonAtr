@@ -14,7 +14,7 @@ import {
   uniqueSlug,
 } from "@/lib/catalog-input";
 import { publishRealtime } from "@/lib/realtime";
-import { forbidden, isSameOrigin } from "@/lib/security";
+import { demoReadOnly, forbidden, isReadOnlyDemo, isSameOrigin } from "@/lib/security";
 import { publicProduct, store, upsertProduct } from "@/lib/store";
 import type { Product } from "@/lib/types";
 
@@ -70,7 +70,7 @@ export async function GET(request: Request) {
     if (stock === "out" && p.stock !== 0) return false;
     if (status && status !== "all" && p.status !== status) return false;
     if (q) {
-      const hay = `${p.name} ${p.sku} ${p.family} ${p.gender} ${p.notes.top.join(" ")} ${p.notes.mid.join(" ")} ${p.notes.base.join(" ")}`.toLowerCase();
+      const hay = `${p.name} ${p.brand ?? ""} ${p.sku} ${p.family} ${p.gender} ${p.notes.top.join(" ")} ${p.notes.mid.join(" ")} ${p.notes.base.join(" ")}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -92,6 +92,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return forbidden();
+  if (isReadOnlyDemo()) return demoReadOnly();
   if (!(await currentAdmin())) return NextResponse.json({ error: "Avtorizatsiya talab qilinadi" }, { status: 401 });
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Ma'lumot yuborilmadi" }, { status: 400 });
@@ -117,6 +118,22 @@ export async function POST(request: Request) {
 
   const stock = body.stock === undefined ? 0 : parseWholeNumber(body.stock);
   if (stock === null) return NextResponse.json({ error: "Qoldiq manfiy bo'lmagan butun son bo'lishi kerak" }, { status: 400 });
+
+  const stockStatusInput = body.stockStatus === undefined ? "in_stock" : String(body.stockStatus);
+  if (!["in_stock", "out_of_stock"].includes(stockStatusInput)) {
+    return NextResponse.json({ error: "Ombor holati noto'g'ri" }, { status: 400 });
+  }
+  const stockStatus = stock === 0 ? "out_of_stock" : (stockStatusInput as "in_stock" | "out_of_stock");
+
+  const brand = cleanText(body.brand, 80) || undefined;
+
+  const wholesaleRaw = body.wholesalePrice ?? body.wholesale_price;
+  let wholesalePrice: number | undefined;
+  if (wholesaleRaw !== undefined && wholesaleRaw !== null && wholesaleRaw !== "") {
+    const parsed = parseMoney(wholesaleRaw, { min: 1 });
+    if (parsed === null) return NextResponse.json({ error: "Optom narxi noto'g'ri" }, { status: 400 });
+    wholesalePrice = parsed;
+  }
 
   const cost = body.cost === undefined ? Math.round(price100 * 0.6) : parseMoney(body.cost);
   if (cost === null) return NextResponse.json({ error: "Tannarx noto'g'ri" }, { status: 400 });
@@ -144,13 +161,14 @@ export async function POST(request: Request) {
   if (requestedSku && all.some((product) => product.sku.toLowerCase() === requestedSku.toLowerCase())) {
     return NextResponse.json({ error: "Bu SKU boshqa mahsulotda band" }, { status: 409 });
   }
-  const sku = requestedSku || `XA-${familyKey.slice(0, 3).toUpperCase()}-${id.slice(1)}`;
+  const sku = requestedSku || `ATR-${familyKey.slice(0, 3).toUpperCase()}-${id.slice(1)}`;
 
   const product: Product = {
     id,
     sku,
     slug: uniqueSlug(name, all),
     name,
+    brand,
     family: FAMILY_NAMES[familyKey],
     familyKey,
     gender,
@@ -160,7 +178,9 @@ export async function POST(request: Request) {
     ],
     price: price100,
     cost,
+    wholesalePrice,
     stock,
+    stockStatus,
     image,
     notesImage: notesImage || undefined,
     longevityHours,
@@ -178,6 +198,6 @@ export async function POST(request: Request) {
   };
 
   await upsertProduct(product);
-  await publishRealtime("xonatir_products");
+  await publishRealtime("atelier_products");
   return NextResponse.json(product, { status: 201 });
 }

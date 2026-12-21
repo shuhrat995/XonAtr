@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useSiteSettings } from "@/lib/settings-context";
 
 const STATUS_LABEL: Record<string, string> = {
   yangi: "Yangi",
-  tolangan: "To'langan",
+  tasdiqlangan: "Tasdiqlangan",
   yetkazilmoqda: "Yetkazilmoqda",
-  yopilgan: "Yopilgan",
-  bekor: "Bekor",
+  yakunlangan: "Yakunlangan",
+  bekor: "Bekor qilingan",
 };
 
 export default function OrderActions({
@@ -23,6 +24,7 @@ export default function OrderActions({
   note: string;
 }) {
   const router = useRouter();
+  const { demoMode } = useSiteSettings();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -72,7 +74,7 @@ export default function OrderActions({
         <select
           className="mt-1 w-full bg-surface-container-low px-space-md py-2 rounded font-body-md focus:outline-none"
           value={status}
-          disabled={busy}
+          disabled={busy || demoMode}
           onChange={(e) => patch({ status: e.target.value }, `${code}: ${STATUS_LABEL[e.target.value] ?? e.target.value} holatiga o'tkazildi`)}
         >
           {Object.entries(STATUS_LABEL).map(([key, label]) => (
@@ -96,7 +98,7 @@ export default function OrderActions({
       <div className="flex items-center justify-between gap-2">
         <button
           className="px-space-md py-1.5 rounded bg-surface-container hover:bg-secondary-container font-label-sm text-label-sm transition-colors disabled:opacity-50"
-          disabled={busy || noteDraft === note}
+          disabled={busy || demoMode || noteDraft === note}
           onClick={() => patch({ note: noteDraft }, `${code}: izoh saqlandi`)}
           type="button"
         >
@@ -113,7 +115,7 @@ export default function OrderActions({
 
       <button
         className="w-full border border-error/40 text-error hover:bg-error-container/40 rounded py-2.5 font-label-md text-label-md transition-colors disabled:opacity-60"
-        disabled={busy}
+        disabled={busy || demoMode}
         onClick={remove}
         type="button"
       >

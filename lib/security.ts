@@ -23,8 +23,22 @@ export function isSameOrigin(request: Request) {
   }
 }
 
+import { isDemoMode } from "@/lib/settings";
+
 export function forbidden(message = "So'rov manbasi tasdiqlanmadi") {
   return Response.json({ error: message }, { status: 403 });
+}
+
+/** DEMO_MODE=true bo'lganda admin panel faqat ko'rish rejimida ishlaydi. */
+export function demoReadOnly() {
+  return Response.json(
+    { error: "Demo rejimi faqat ko'rish uchun. O'zgartirishlar o'chirilgan." },
+    { status: 403 },
+  );
+}
+
+export function isReadOnlyDemo() {
+  return isDemoMode();
 }
 
 export function tooMany(retryAfter: number, message = "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.") {

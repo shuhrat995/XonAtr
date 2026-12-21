@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Atelye uchun alohida login/parol. Muvaffaqiyatli kirishda oddiy sayt sessiyasi
- * (`xonatir_session`) beriladi — admin huquqi `role = admin` orqali ishlaydi.
+ * (`atelier_session`) beriladi — admin huquqi `role = admin` orqali ishlaydi.
  */
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return forbidden();

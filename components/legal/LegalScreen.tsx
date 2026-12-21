@@ -1,7 +1,7 @@
 import Link from "next/link";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
-import { LEGAL_DOCUMENTS, type LegalDocument } from "@/lib/legal";
+import { LEGAL_LINKS, type LegalDocument } from "@/lib/legal";
 import type { SiteSettings } from "@/lib/types";
 
 export default function LegalScreen({ doc, settings }: { doc: LegalDocument; settings: SiteSettings }) {
@@ -56,7 +56,7 @@ export default function LegalScreen({ doc, settings }: { doc: LegalDocument; set
               <div className="bg-surface-container-low rounded-lg p-space-md">
                 <h2 className="font-label-caps text-label-caps uppercase tracking-widest text-primary">Hujjatlar</h2>
                 <nav className="mt-space-sm space-y-2">
-                  {Object.values(LEGAL_DOCUMENTS).map((item) => {
+                  {LEGAL_LINKS.map((item) => {
                     const active = item.slug === doc.slug;
                     return (
                       <Link
