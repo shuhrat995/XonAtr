@@ -1,4 +1,4 @@
-import { XORAZM_DISTRICTS } from "@/lib/regions";
+import { allDistricts } from "@/lib/regions";
 import { saveProfileRecord, store } from "@/lib/store";
 import type { CustomerProfileRecord, Order } from "@/lib/types";
 
@@ -26,8 +26,9 @@ export async function upsertProfile(input: ProfileInput): Promise<CustomerProfil
   const incomingStreet = input.street?.trim() ?? "";
   const [firstPart, ...restParts] = incomingStreet.split(",");
   const firstToken = firstPart.trim().toLowerCase();
+  const districts = allDistricts();
   const matchedDistrict = firstToken
-    ? XORAZM_DISTRICTS.find((district) => {
+    ? districts.find((district) => {
         const candidate = district.toLowerCase();
         return candidate === firstToken || candidate.startsWith(firstToken) || firstToken.startsWith(candidate);
       })

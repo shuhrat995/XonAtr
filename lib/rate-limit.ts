@@ -3,11 +3,11 @@ type Bucket = { count: number; resetAt: number };
 const memory = new Map<string, Bucket>();
 
 declare global {
-  var __xonatirRateMemory: Map<string, Bucket> | undefined;
+  var __shopRateMemory: Map<string, Bucket> | undefined;
 }
 
 function fallback(key: string, limit: number, windowSeconds: number) {
-  const store = (globalThis.__xonatirRateMemory ??= memory);
+  const store = (globalThis.__shopRateMemory ??= memory);
   const now = Date.now();
   const bucket = store.get(key);
   if (!bucket || bucket.resetAt <= now) {

@@ -5,7 +5,7 @@ export type CustomerProfile = {
   street: string;
 };
 
-export const PROFILE_STORAGE_KEY = "xonatir.profile.v1";
+export const PROFILE_STORAGE_KEY = "shop.profile.v1";
 
 export const EMPTY_PROFILE: CustomerProfile = {
   name: "",

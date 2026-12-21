@@ -5,11 +5,13 @@ export type Product = {
   sku: string;
   slug: string;
   name: string;
+  brand?: string;
   family: string;
   familyKey: string;
   gender: string;
   volumes: Volume[];
   price: number;
+  wholesalePrice?: number | null;
   cost: number;
   stock: number;
   image: string;
@@ -33,7 +35,7 @@ export type OrderItem = {
   image?: string;
 };
 
-export type OrderStatus = "yangi" | "tolangan" | "yetkazilmoqda" | "yopilgan" | "bekor";
+export type OrderStatus = "yangi" | "tasdiqlangan" | "yetkazilmoqda" | "yakunlangan" | "bekor";
 
 export type Order = {
   id: string;
@@ -80,12 +82,26 @@ export type ProductsResponse = {
 };
 
 export type SiteSettings = {
+  storeName: string;
+  tagline: string;
+  description: string;
+  logoUrl: string;
+  faviconUrl: string;
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
   phone: string;
   email: string;
   address: string;
   hours: string;
   telegram: string;
   instagram: string;
+  deliveryText: string;
+  deliveryNote: string;
+  enabledRegions: string[];
+  showWholesalePrice: boolean;
+  requireAuth: boolean;
+  demoMode?: boolean;
 };
 
 export type DailySales = {

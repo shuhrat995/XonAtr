@@ -1,7 +1,7 @@
 import postgres from "postgres";
 import { db } from "@/lib/db";
 
-export const REALTIME_CHANNELS = ["xonatir_orders", "xonatir_products", "xonatir_profiles"] as const;
+export const REALTIME_CHANNELS = ["shop_orders", "shop_products", "shop_profiles"] as const;
 export type RealtimeChannel = (typeof REALTIME_CHANNELS)[number];
 
 /**

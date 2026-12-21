@@ -1,3 +1,6 @@
+import { DEFAULT_SETTINGS } from "@/lib/settings-schema";
+import type { SiteSettings } from "@/lib/types";
+
 export type LegalSection = {
   title: string;
   paragraphs: string[];
@@ -13,23 +16,29 @@ export type LegalDocument = {
   sections: LegalSection[];
 };
 
-export const LEGAL_UPDATED = "2026-yil 21-noyabr";
+export const LEGAL_UPDATED = "2026-yil 21-dekabr";
 
-export const LEGAL_DOCUMENTS = {
-  privacy: {
+export function getLegalDocuments(settings: SiteSettings = DEFAULT_SETTINGS) {
+  const storeName = settings.storeName || DEFAULT_SETTINGS.storeName;
+  const deliveryText = settings.deliveryText || DEFAULT_SETTINGS.deliveryText;
+  const regionSummary =
+    settings.enabledRegions && settings.enabledRegions.length > 0 && settings.enabledRegions.length < 14
+      ? settings.enabledRegions.join(", ")
+      : "O'zbekistonning barcha viloyatlari va shaharlari";
+
+  const privacy: LegalDocument = {
     slug: "maxfiylik",
     label: "Maxfiylik siyosati",
     title: "Maxfiylik siyosati",
-    intro:
-      "XonAtir Atelyesi sizning shaxsiy ma'lumotlaringizga hurmat bilan munosabatda bo'ladi. Ushbu hujjat sayt orqali qanday ma'lumotlar to'planishi, ulardan qanday foydalanilishi va qanday saqlanishini tushuntiradi.",
+    intro: `${storeName} sizning shaxsiy ma'lumotlaringizga hurmat bilan munosabatda bo'ladi. Ushbu hujjat sayt orqali qanday ma'lumotlar to'planishi, ulardan qanday foydalanilishi va qanday saqlanishini tushuntiradi.`,
     updated: LEGAL_UPDATED,
     sections: [
       {
         title: "Qanday ma'lumotlar to'planadi",
         paragraphs: [
-          "Buyurtma berishda siz ism, familiya, telefon raqami, yetkazib berish manzili va buyurtma tarkibini kiritasiz. Bu ma'lumotlar buyurtmani qabul qilish, tasdiqlash va yetkazib berish uchun zarur.",
-          "Profil bo'limida saqlangan telefon va manzil ma'lumotlari brauzeringizning localStorage xotirasida saqlanadi. Ular buyurtma yuborilganda buyurtma tarkibiga qo'shiladi.",
-          "Sayt savat va profil holatini saqlash uchun cookie va localStorage'dan foydalanadi. Admin sessiyasi xavfsiz HttpOnly cookie orqali saqlanadi.",
+          "Buyurtma berishda siz ism, familiya, telefon raqami, yetkazib berish hududi/manzili va buyurtma tarkibini kiritasiz. Bu ma'lumotlar buyurtmani qabul qilish, tasdiqlash va yetkazib berish uchun zarur.",
+          "Profil bo'limida saqlangan telefon va manzil ma'lumotlari brauzeringizning localStorage xotirasida saqlanadi. Ular buyurtma yuborilganda qulaylik uchun avtomatik to'ldiriladi.",
+          "Sayt savat va profil holatini saqlash uchun cookie va localStorage'dan foydalanadi. Sessiyalar xavfsiz HttpOnly cookie orqali saqlanadi.",
         ],
       },
       {
@@ -43,55 +52,54 @@ export const LEGAL_DOCUMENTS = {
       {
         title: "Saqlash va himoya",
         paragraphs: [
-          "Buyurtmalar admin panelida saqlanadi va ularga faqat vakolatli xodimlar kirisha oladi. Sayt ma'lumotlarni uzatishda HTTPS'dan foydalanadi.",
-          "Buyurtma ma'lumotlari buyurtma tarixi va buxgalteriya talablariga muvofiq saqlanadi. Profil ma'lumotlari siz ularni o'chirmaguningizcha brauzeringizda qoladi.",
-          "Qurilmangiz va brauzeringiz xavfsizligi uchun mas'uliyat sizning zimmangizda. Umumiy foydalaniladigan qurilmada profil ma'lumotlarini saqlamaslikni tavsiya qilamiz.",
+          `Buyurtmalar ${storeName} boshqaruv panelida saqlanadi va ularga faqat vakolatli xodimlar kirisha oladi. Sayt ma'lumotlarni uzatishda HTTPS'dan foydalanadi.`,
+          "Buyurtma ma'lumotlari buyurtma tarixi va hisob-kitob talablariga muvofiq saqlanadi. Profil ma'lumotlari siz ularni o'chirmaguningizcha brauzeringizda qoladi.",
+          "Qurilmangiz va brauzeringiz xavfsizligi uchun mas'uliyat sizning zimmangizda.",
         ],
       },
       {
         title: "Uchinchi shaxslarga berish",
         paragraphs: [
-          "Yetkazib berishni do'kon egasi shaxsan o'zi yoki taksi orqali amalga oshiradi. Bu maqsadda faqat buyurtmani bajarish uchun zarur bo'lgan ism, telefon va manzil ma'lumotlaridan foydalaniladi.",
-          "Ma'lumotlar qonuniy talab qilingan hollarda vakolatli organlarga taqdim etilishi mumkin. Biz sizning ma'lumotlaringizni uchinchi shaxslarga sotmaymiz.",
+          "Buyurtmani yetkazib berish uchun faqat zarur bo'lgan ism, telefon va manzil ma'lumotlari kuryer yoki yetkazib beruvchi xodimga taqdim etiladi.",
+          "Biz sizning shaxsiy ma'lumotlaringizni uchinchi shaxslarga sotmaymiz va qonuniy talablarsiz oshkor qilmaymiz.",
         ],
       },
       {
         title: "Sizning huquqlaringiz",
         paragraphs: [
           "Siz o'zingiz haqingizdagi ma'lumotlarni ko'rish, ularni tuzatish yoki o'chirishni so'rash huquqiga egasiz.",
-          "Profil ma'lumotlarini o'zgartirish uchun profil sahifasidan foydalaning yoki brauzer ma'lumotlarini tozalang. Buyurtma ma'lumotlari bo'yicha murojaat uchun biz bilan bog'laning.",
+          `Buyurtma ma'lumotlari bo'yicha murojaat uchun biz bilan bog'laning: ${settings.phone}${settings.email ? `, ${settings.email}` : ""}.`,
         ],
       },
       {
         title: "Cookie va localStorage",
         paragraphs: [
-          "Savat, profil va admin sessiyasi kabi funksiyalar cookie va localStorage yordamida ishlaydi. Bu ma'lumotlar saytning ishlashi uchun zarur.",
-          "Sayt reklama kuzatuvchilaridan foydalanmaydi. Brauzer sozlamalarida cookie va localStorage'ni tozalashingiz mumkin, ammo bunda savat yoki profil ma'lumotlari yo'qoladi.",
+          "Savat, profil va sessiya kabi funksiyalar cookie va localStorage yordamida ishlaydi.",
+          "Sayt reklama kuzatuvchilaridan foydalanmaydi. Brauzer sozlamalarida cookie'larni tozalashingiz mumkin, ammo bunda savat ma'lumotlari yo'qoladi.",
         ],
       },
       {
         title: "O'zgarishlar",
         paragraphs: [
           "Ushbu siyosat vaqti-vaqti bilan yangilanishi mumkin. Yangi tahrir va uning sanasi shu sahifada e'lon qilinadi.",
-          "Muhim o'zgarishlar haqida saytda qo'shimcha xabar berilishi mumkin. Yangilangan siyosat e'lon qilinganidan keyin saytdan foydalanish uni qabul qilish hisoblanadi.",
         ],
       },
     ],
-  },
-  offer: {
+  };
+
+  const offer: LegalDocument = {
     slug: "oferta",
     label: "Ommaviy oferta",
     title: "Ommaviy oferta",
-    intro:
-      "Ushbu hujjat XonAtir Atelyesi tomonidan sayt orqali taqdim etiladigan atir mahsulotlarini sotib olish bo'yicha ommaviy oferta hisoblanadi. Buyurtma berish orqali siz quyidagi shartlarga rozilik bildirasiz.",
+    intro: `Ushbu hujjat ${storeName} tomonidan sayt orqali taqdim etiladigan atir mahsulotlarini sotib olish bo'yicha ommaviy oferta hisoblanadi. Buyurtma berish orqali siz quyidagi shartlarga rozilik bildirasiz.`,
     updated: LEGAL_UPDATED,
     sections: [
       {
         title: "Umumiy qoidalar",
         paragraphs: [
-          "Sotuvchi — XonAtir Atelyesi. Buyurtma sayt, telefon yoki Telegram orqali qabul qilinadi.",
-          "Buyurtma operator tomonidan tasdiqlangach kuchga kiradi. Operator mahsulot mavjudligi, narxi va yetkazib berish shartlarini aniqlashtiradi.",
-          "Buyurtmada ko'rsatilgan ma'lumotlarning to'g'riligi uchun xaridor javobgar. Noto'g'ri telefon yoki manzil buyurtmaning kechikishiga olib kelishi mumkin.",
+          `Sotuvchi — ${storeName}. Manzil: ${settings.address}. Telefon: ${settings.phone}.`,
+          "Buyurtma sayt, telefon yoki Telegram orqali qabul qilinadi va operator tomonidan tasdiqlangach kuchga kiradi.",
+          "Buyurtmada ko'rsatilgan ma'lumotlarning to'g'riligi uchun xaridor javobgar.",
         ],
       },
       {
@@ -99,105 +107,103 @@ export const LEGAL_DOCUMENTS = {
         paragraphs: [
           "Katalogdagi narxlar O'zbekiston so'mida ko'rsatiladi. Amaldagi narx buyurtma tasdiqlanganda operator tomonidan qayd etiladi.",
           "Aksiya va chegirmalar vaqtinchalik bo'lishi mumkin. Mahsulot mavjudligi katalogdagi qoldiq bilan cheklangan.",
-          "Mahsulot rasmlari va qadoqlari bezak maqsadida taqdim etiladi; ayrim detallarda kichik farq bo'lishi mumkin.",
+          "Mahsulot rasmlari tanishuv maqsadida taqdim etiladi; qadoq detallarida kichik farq bo'lishi mumkin.",
         ],
       },
       {
         title: "To'lov",
         paragraphs: [
-          "To'lov naqd pul orqali yetkazib berish paytida yoki alohida kelishilgan usulda amalga oshiriladi.",
-          "Sayt bank karta ma'lumotlarini qabul qilmaydi va saqlamaydi. Onlayn to'lov bo'yicha shartlar alohida kelishiladi.",
+          "Saytda onlayn to'lov qabul qilinmaydi. To'lov mijoz va do'kon o'rtasida o'zaro kelishuv asosida naqd pul, bank kartasi yoki karta orqali o'tkazma shaklida amalga oshiriladi.",
+          "Sayt bank karta ma'lumotlarini qabul qilmaydi va saqlamaydi.",
         ],
       },
       {
         title: "Yetkazib berish",
         paragraphs: [
-          "Yetkazib berish Xorazm viloyati va uning 13 tuman/shahri bo'ylab amalga oshiriladi. Odatda buyurtma 24 soat ichida, ayrim hollarda 1-3 ish kuni ichida yetkaziladi.",
-          "Dastafka: buyurtmani do'kon egasi shaxsan o'zi yoki taksi orqali yetkazib beradi. Uchinchi tomon kuryerlik xizmati jalb qilinmaydi.",
-          "Yetkazib berish shartlari va narxi buyurtma tasdiqlanganda operator tomonidan aytiladi. Saytda bepul yetkazib berish aksiyasi ko'rsatilgan bo'lsa, u aksiya shartlariga muvofiq amal qiladi.",
-          "Xaridor buyurtmani qabul qilishda mahsulot va uning qadoqini tekshirish huquqiga ega.",
+          `${deliveryText}. Xizmat ko'rsatiladigan hududlar: ${regionSummary}.`,
+          settings.deliveryNote || "Yetkazib berish shartlari, muddati va narxi buyurtma tasdiqlanganda operator tomonidan aniqlashtiriladi.",
+          "Xaridor buyurtmani qabul qilishda mahsulot va uning qadog'ini tekshirish huquqiga ega.",
         ],
       },
       {
         title: "Qaytarish va almashtirish",
         paragraphs: [
-          "Nuqsonli mahsulot almashtiriladi yoki uning qiymati qaytariladi. Buning uchun buyurtma kodi va mahsulot qadoqini saqlang.",
-          "Qaytarish O'zbekiston Respublikasi iste'molchilar huquqlarini himoya qilish qonunchiligiga muvofiq amalga oshiriladi. Ochilgan atir mahsulotlari gigiyena sabablariga ko'ra qaytarilmasligi mumkin; qonunda nazarda tutilgan huquqlar saqlanadi.",
+          "Nuqsonli mahsulot almashtiriladi yoki uning qiymati qaytariladi. Buning uchun buyurtma kodi va mahsulot qadog'ini saqlang.",
+          "Qaytarish O'zbekiston Respublikasi iste'molchilar huquqlarini himoya qilish qonunchiligiga muvofiq amalga oshiriladi.",
         ],
       },
       {
         title: "Javobgarlik va nizolar",
         paragraphs: [
-          "Tomonlar o'z majburiyatlarini O'zbekiston Respublikasi qonunchiligiga muvofiq bajaradilar. Nizo avval muzokara yo'li bilan hal qilinishiga harakat qilinadi.",
-          "Kelishuvga erishilmasa, nizo qonunda belgilangan tartibda ko'rib chiqiladi. Fors-major holatlari uchun tomonlar qonunda nazarda tutilgan tartibda javob beradi.",
+          "Tomonlar o'z majburiyatlarini O'zbekiston Respublikasi qonunchiligiga muvofiq bajaradilar. Nizo avval muzokara yo'li bilan hal qilinadi.",
         ],
       },
       {
         title: "Ofertaning amal qilishi",
         paragraphs: [
-          "Oferta katalogda mavjud mahsulotlar tugagunga qadar amal qiladi. Sotuvchi narxlar, aksiyalar va shartlarni oldindan xabar bergan holda o'zgartirish huquqini saqlaydi.",
-          "Buyurtma tasdiqlanganidan keyin uning shartlari o'zgartirilmaydi, bundan xaridorning roziligi bilan qilingan o'zgarishlar mustasno.",
+          "Oferta katalogda mavjud mahsulotlar tugagunga qadar amal qiladi. Sotuvchi narxlar va shartlarni oldindan xabar bergan holda yangilash huquqini saqlaydi.",
         ],
       },
     ],
-  },
-  terms: {
+  };
+
+  const terms: LegalDocument = {
     slug: "shartlar",
     label: "Xizmat ko'rsatish shartlari",
     title: "Xizmat ko'rsatish shartlari",
-    intro:
-      "Ushbu shartlar XonAtir saytidan foydalanish qoidalarini belgilaydi. Saytdan foydalanishni boshlash orqali siz ushbu shartlarga rozilik bildirasiz.",
+    intro: `Ushbu shartlar ${storeName} saytidan foydalanish qoidalarini belgilaydi. Saytdan foydalanish orqali siz ushbu shartlarga rozilik bildirasiz.`,
     updated: LEGAL_UPDATED,
     sections: [
       {
         title: "Shartlarni qabul qilish",
         paragraphs: [
-          "Saytga kirish va undan foydalanish ushbu shartlarga rozilik bildirish hisoblanadi. Agar shartlarga rozimassiz, saytdan foydalanmasligingizni so'raymiz.",
-          "Sayt 18 yoshga to'lgan foydalanuvchilar uchun mo'ljallangan. Buyurtma berishda siz yosh chekloviga rioya qilasiz.",
+          "Saytga kirish va undan foydalanish ushbu shartlarga rozilik bildirish hisoblanadi.",
+          "Buyurtma berish voyaga yetgan foydalanuvchilar uchun mo'ljallangan.",
         ],
       },
       {
         title: "Saytdan foydalanish",
         paragraphs: [
-          "Saytdan faqat qonuniy maqsadlarda foydalanish mumkin. Sayt ishiga xalal berish, avtomatlashtirilgan ortiqcha yuklama yuborish yoki boshqa foydalanuvchilarning ma'lumotlarini o'zlashtirish taqiqlanadi.",
-          "Saytdagi ma'lumotlar va mahsulot tavsiflari vaqti-vaqti bilan yangilanadi. Texnik xatolik aniqlansa, buyurtma bo'yicha operator bilan bog'lanishingiz mumkin.",
+          "Saytdan faqat qonuniy maqsadlarda foydalanish mumkin. Sayt ishiga xalal berish yoki boshqa foydalanuvchilarning ma'lumotlarini o'zlashtirish taqiqlanadi.",
+          "Saytdagi ma'lumotlar va mahsulot tavsiflari vaqti-vaqti bilan yangilanadi.",
         ],
       },
       {
         title: "Buyurtma va to'lov",
         paragraphs: [
-          "Buyurtmalar Ommaviy oferta shartlariga muvofiq qabul qilinadi va bajariladi. Buyurtma operator tomonidan tasdiqlangach kuchga kiradi.",
-          "To'lov yetkazib berish paytida naqd pul orqali yoki alohida kelishilgan usulda amalga oshiriladi.",
+          "Buyurtmalar Ommaviy oferta shartlariga muvofiq qabul qilinadi va operator tasdiqlagach bajariladi.",
+          "To'lov naqd pul, bank kartasi yoki o'tkazma orqali o'zaro kelishuv asosida amalga oshiriladi.",
         ],
       },
       {
         title: "Profil va maxfiylik",
         paragraphs: [
-          "Profil bo'limidagi telefon va manzil ma'lumotlari brauzeringizda saqlanadi. Ularning to'g'riligi va qurilmangiz xavfsizligi uchun siz javobgarsiz.",
-          "Shaxsiy ma'lumotlarni qayta ishlash Maxfiylik siyosatida tavsiflangan. Saytdan foydalanish orqali siz ushbu siyosat bilan tanishgan hisoblanasiz.",
+          "Profil bo'limidagi telefon va manzil ma'lumotlari brauzeringizda saqlanadi. Shaxsiy ma'lumotlarni qayta ishlash Maxfiylik siyosatida tavsiflangan.",
         ],
       },
       {
         title: "Intellektual mulk",
         paragraphs: [
-          "Saytdagi logotip, rasmlar, matnlar va dizayn XonAtir Atelyesiga tegishli. Ularni yozma ruxsatsiz ko'chirish, tarqatish yoki tijoriy maqsadda ishlatish taqiqlanadi.",
+          `Saytdagi logotip, rasmlar, matnlar va dizayn ${storeName} mulki hisoblanadi. Ularni ruxsatsiz ko'chirish yoki tijoriy maqsadda ishlatish taqiqlanadi.`,
           "Mahsulot nomlari va brend belgilari o'z egalarining mulki hisoblanadi.",
         ],
       },
       {
         title: "Javobgarlik",
         paragraphs: [
-          "Sayt uzluksiz va xatosiz ishlashiga kafolat berilmaydi. Texnik nosozliklar, aloqa uzilishi yoki sayt vaqtincha ishlamasligi uchun javobgarlik qonunda nazarda tutilgan doirada cheklanadi.",
-          "Ushbu shartlar iste'molchining qonun bilan himoyalangan huquqlarini cheklamaydi.",
+          "Texnik nosozliklar yoki aloqa uzilishi bo'yicha javobgarlik qonunda nazarda tutilgan doirada cheklanadi. Ushbu shartlar iste'molchining qonun bilan himoyalangan huquqlarini cheklamaydi.",
         ],
       },
       {
         title: "O'zgarishlar va aloqa",
         paragraphs: [
-          "Shartlar vaqti-vaqti bilan yangilanishi mumkin. Yangi tahrir shu sahifada e'lon qilinadi.",
-          "Savollar bo'yicha saytning Aloqa & Manzil bo'limidagi telefon, email yoki manzil orqali biz bilan bog'lanishingiz mumkin.",
+          `Savollar bo'yicha bog'lanish: ${settings.phone}${settings.email ? `, ${settings.email}` : ""}. Manzil: ${settings.address}.`,
         ],
       },
     ],
-  },
-} satisfies Record<string, LegalDocument>;
+  };
+
+  return { privacy, offer, terms } satisfies Record<string, LegalDocument>;
+}
+
+export const LEGAL_DOCUMENTS = getLegalDocuments(DEFAULT_SETTINGS);

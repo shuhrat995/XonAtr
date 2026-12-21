@@ -1,18 +1,19 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://xonatir.uz").replace(/\/+$/, "");
+import { DEFAULT_SETTINGS } from "@/lib/settings-schema";
 
-export const SITE_NAME = "XonAtir";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
-export const SITE_TITLE = "XonAtir — mualliflik atirlar atelyesi";
+export const SITE_NAME = process.env.NEXT_PUBLIC_STORE_NAME || DEFAULT_SETTINGS.storeName;
 
-export const SITE_DESCRIPTION =
-  "XonAtir — Xorazmdagi mualliflik atirlar atelyesi. Oud, gulli, yog'och va fresh kompozitsiyalar, 50 va 100 ml hajmda, Xorazm viloyati bo'ylab yetkazib berish.";
+export const SITE_TITLE = `${SITE_NAME} — ${DEFAULT_SETTINGS.tagline}`;
+
+export const SITE_DESCRIPTION = DEFAULT_SETTINGS.description;
 
 export const SITE_CONTACTS = {
-  phone: "+998974574646",
-  email: "concierge@xonatir.uz",
-  address: "Xorazm viloyati, Xonqa tumani, Sud binosi to'g'risi",
-  telegram: "https://t.me/xonatir",
-  instagram: "https://instagram.com/xonatir.parfum",
+  phone: DEFAULT_SETTINGS.phone,
+  email: DEFAULT_SETTINGS.email,
+  address: DEFAULT_SETTINGS.address,
+  telegram: DEFAULT_SETTINGS.telegram,
+  instagram: DEFAULT_SETTINGS.instagram,
 };
 
 export function absoluteUrl(path: string) {

@@ -1,4 +1,6 @@
 import { db } from "@/lib/db";
+import { normalizeOrderStatus } from "@/lib/orders";
+import { DEFAULT_SETTINGS, normalizeSettings } from "@/lib/settings-schema";
 import type { CustomerProfileRecord, Order, OrderItem, OrderStatus, Product, SiteSettings } from "./types";
 
 type Sql = Awaited<ReturnType<typeof db>>;
@@ -9,35 +11,42 @@ async function readDocs<T>(table: "products" | "orders" | "profiles", order: str
   return rows.map((row) => row.doc as T);
 }
 
-const DEFAULT_SETTINGS: SiteSettings = {
-  phone: "+998974574646",
-  email: "concierge@xonatir.uz",
-  address: "Xorazm viloyati, Xonqa tumani",
-  hours: "09:00–20:00",
-  telegram: "https://t.me/xonatir",
-  instagram: "https://instagram.com/xonatir.parfum",
-};
+function mapOrder(raw: Order): Order {
+  return {
+    ...raw,
+    status: normalizeOrderStatus(raw.status),
+  };
+}
 
 export const store = {
   products: () => readDocs<Product>("products", "id"),
-  orders: () => readDocs<Order>("orders", "created_at desc"),
+  orders: async (): Promise<Order[]> => (await readDocs<Order>("orders", "created_at desc")).map(mapOrder),
   profiles: () => readDocs<CustomerProfileRecord>("profiles", "updated_at desc"),
   settings: async (): Promise<SiteSettings> => {
-    const sql = await db();
-    const [row] = await sql`select doc from settings where id = 'site' limit 1`;
-    return (row?.doc as SiteSettings) ?? DEFAULT_SETTINGS;
+    try {
+      const sql = await db();
+      const [row] = await sql`select doc from settings where id = 'site' limit 1`;
+      return normalizeSettings((row?.doc as Partial<SiteSettings> | undefined) ?? DEFAULT_SETTINGS);
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
   },
   saveSettings: async (next: SiteSettings) => {
+    const clean = normalizeSettings(next);
     const sql = await db();
-    await sql`insert into settings (id, doc) values ('site', ${sql.json(next)})
+    await sql`insert into settings (id, doc) values ('site', ${sql.json(clean)})
       on conflict (id) do update set doc = excluded.doc`;
+    return clean;
   },
 };
 
-/** Ochiq (mijoz) javoblari uchun tannarx olib tashlanadi. */
-export function publicProduct(product: Product): Omit<Product, "cost"> {
+/** Ochiq (mijoz) javoblari uchun tannarx olib tashlanadi. Optom narx sozlamaga qarab qaytariladi. */
+export function publicProduct(product: Product, opts?: { showWholesalePrice?: boolean }): Omit<Product, "cost"> {
   const copy: Partial<Product> = { ...product };
   delete copy.cost;
+  if (!opts?.showWholesalePrice) {
+    delete copy.wholesalePrice;
+  }
   return copy as Omit<Product, "cost">;
 }
 
@@ -46,6 +55,18 @@ export async function upsertProduct(product: Product) {
   const sql = await db();
   await sql`insert into products (id, doc, updated_at) values (${product.id}, ${sql.json(product)}, now())
     on conflict (id) do update set doc = excluded.doc, updated_at = now()`;
+}
+
+/** Bir nechta mahsulotni bitta tranzaksiyada yozadi (ommaviy CSV/JSON import uchun). */
+export async function upsertProductsBatch(products: Product[]) {
+  if (!products.length) return;
+  const sql = await db();
+  await sql.begin(async (tx) => {
+    for (const product of products) {
+      await tx`insert into products (id, doc, updated_at) values (${product.id}, ${tx.json(product)}, now())
+        on conflict (id) do update set doc = excluded.doc, updated_at = now()`;
+    }
+  });
 }
 
 export async function removeProductRow(id: string) {
@@ -83,7 +104,7 @@ function withStock(product: Product, stock: number): Product {
   return {
     ...product,
     stock,
-    badge: stock < 10 ? "Kritik qoldiq" : product.badge === "Kritik qoldiq" ? null : product.badge,
+    badge: stock === 0 ? "Tugagan" : stock < 10 ? "Kritik qoldiq" : product.badge === "Kritik qoldiq" || product.badge === "Tugagan" ? null : product.badge,
   };
 }
 
@@ -94,7 +115,7 @@ function withStock(product: Product, stock: number): Product {
 export async function createOrderTx(input: NewOrderInput): Promise<{ order: Order } | TxFailure> {
   const sql: Sql = await db();
   return sql.begin(async (tx) => {
-    await tx`select pg_advisory_xact_lock(hashtext('xonatir:order-code'))`;
+    await tx`select pg_advisory_xact_lock(hashtext('shop:order-code'))`;
 
     const ids = [...new Set(input.lines.map((line) => line.productId))];
     const rows = await tx`select id, doc from products where id = any(${ids}) for update`;
@@ -127,7 +148,7 @@ export async function createOrderTx(input: NewOrderInput): Promise<{ order: Orde
     }
 
     const codeRows = await tx`select doc->>'code' as code from orders`;
-    let maxCode = 1040;
+    let maxCode = 1000;
     for (const row of codeRows) {
       const parsed = Number(String(row.code ?? "").split("-").pop());
       if (Number.isFinite(parsed)) maxCode = Math.max(maxCode, parsed);
@@ -135,7 +156,7 @@ export async function createOrderTx(input: NewOrderInput): Promise<{ order: Orde
 
     const order: Order = {
       id: `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
-      code: `XA-${new Date().getFullYear()}-${maxCode + 1}`,
+      code: `ORD-${new Date().getFullYear()}-${maxCode + 1}`,
       customer: input.customer,
       city: input.city,
       address: input.address,
@@ -171,8 +192,8 @@ export async function updateOrderTx(
     const [row] = await tx`select doc from orders where id = ${id} for update`;
     if (!row) return { error: "Buyurtma topilmadi", status: 404 };
 
-    const current = row.doc as Order;
-    const nextStatus = patch.status ?? current.status;
+    const current = mapOrder(row.doc as Order);
+    const nextStatus = patch.status ? normalizeOrderStatus(patch.status) : current.status;
     const restock = nextStatus === "bekor" && current.status !== "bekor";
     const deduct = current.status === "bekor" && nextStatus !== "bekor";
 
@@ -215,8 +236,8 @@ export async function deleteOrderTx(id: string): Promise<{ deleted: string } | T
     const [row] = await tx`select doc from orders where id = ${id} for update`;
     if (!row) return { error: "Buyurtma topilmadi", status: 404 };
 
-    const order = row.doc as Order;
-    if (order.status !== "bekor" && order.status !== "yopilgan") {
+    const order = mapOrder(row.doc as Order);
+    if (order.status !== "bekor" && order.status !== "yakunlangan") {
       const quantities = quantitiesOf(order);
       const ids = [...quantities.keys()];
       const productRows = await tx`select id, doc from products where id = any(${ids}) for update`;
@@ -238,8 +259,8 @@ export function nextOrderCode(orders: Order[]): string {
   const max = orders.reduce((acc, order) => {
     const parsed = Number(order.code.split("-").pop());
     return Number.isFinite(parsed) ? Math.max(acc, parsed) : acc;
-  }, 1040);
-  return `XA-${new Date().getFullYear()}-${max + 1}`;
+  }, 1000);
+  return `ORD-${new Date().getFullYear()}-${max + 1}`;
 }
 
 export function slugify(value: string): string {

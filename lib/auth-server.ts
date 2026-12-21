@@ -1,7 +1,7 @@
 import { getSessionUser } from "@/lib/account";
 
 /**
- * Admin huquqi faqat sayt hisobi orqali beriladi: `xonatir_session` cookie'sidagi
+ * Admin huquqi faqat sayt hisobi orqali beriladi: `shop_session` cookie'sidagi
  * foydalanuvchi `role = admin` bo'lishi kerak (rol `ADMIN_EMAILS` asosida beriladi).
  * Alohida admin paroli yoki ikkinchi cookie yo'q.
  */

@@ -8,8 +8,8 @@ import type { CustomerProfileRecord, Order, Product, SiteSettings } from "@/lib/
 type Sql = ReturnType<typeof postgres>;
 
 declare global {
-  var __xonatirSql: Sql | undefined;
-  var __xonatirReady: Promise<Sql> | undefined;
+  var __shopSql: Sql | undefined;
+  var __shopReady: Promise<Sql> | undefined;
 }
 
 const SCHEMA = `
@@ -124,8 +124,8 @@ export function database(): Sql {
   if (!url) {
     throw new Error("DATABASE_URL sozlanmagan. Vercel va lokal muhitda Postgres ulanish satrini qo'shing.");
   }
-  if (!globalThis.__xonatirSql) {
-    globalThis.__xonatirSql = postgres(url, {
+  if (!globalThis.__shopSql) {
+    globalThis.__shopSql = postgres(url, {
       max: Number(process.env.DATABASE_POOL_MAX) || 3,
       idle_timeout: 20,
       connect_timeout: 15,
@@ -133,18 +133,18 @@ export function database(): Sql {
       onnotice: () => undefined,
     });
   }
-  return globalThis.__xonatirSql;
+  return globalThis.__shopSql;
 }
 
 export function db(): Promise<Sql> {
-  if (!globalThis.__xonatirReady) {
+  if (!globalThis.__shopReady) {
     const sql = database();
-    globalThis.__xonatirReady = migrate(sql)
+    globalThis.__shopReady = migrate(sql)
       .then(() => sql)
       .catch((error) => {
-        globalThis.__xonatirReady = undefined;
+        globalThis.__shopReady = undefined;
         throw error;
       });
   }
-  return globalThis.__xonatirReady;
+  return globalThis.__shopReady;
 }

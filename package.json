@@ -1,6 +1,6 @@
 {
-  "name": "xonatr",
-  "version": "0.1.0",
+  "name": "parfum-shop-template",
+  "version": "1.0.0",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "seed": "node scripts/seed.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --ignore-pattern .next --ignore-pattern node_modules ."
   },

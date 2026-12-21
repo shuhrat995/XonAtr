@@ -1,14 +1,14 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 
-export const OAUTH_STATE_COOKIE = "xonatir_oauth";
+export const OAUTH_STATE_COOKIE = "shop_oauth";
 const STATE_TTL_SECONDS = 600;
 
 function secret() {
   const value = process.env.AUTH_SECRET;
   if (value) return value;
   if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET environment variable is required");
-  return "xonatir-atelier-dev-secret-change-me";
+  return "shop-atelier-dev-secret-change-me";
 }
 
 function sign(payload: string) {
@@ -233,7 +233,7 @@ export function safeNext(value: unknown, fallback = "/profil") {
   const raw = typeof value === "string" ? value.trim() : "";
   if (!raw || raw.length > 300) return fallback;
   try {
-    const base = "https://xonatir.invalid";
+    const base = "https://shop.invalid";
     const url = new URL(raw, base);
     if (url.origin !== base) return fallback;
     const next = `${url.pathname}${url.search}${url.hash}`;
