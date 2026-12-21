@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary-rgb: 98 92 74;
+  --color-secondary-rgb: 103 94 65;
+  --color-accent-rgb: 117 87 24;
+  --color-primary: #625c4a;
+  --color-secondary: #675e41;
+  --color-accent: #755718;
+}
+
 @layer base {
   html,
   body {
@@ -11,6 +20,7 @@
 
   body {
     overscroll-behavior: none;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   main > :first-child {
@@ -27,6 +37,14 @@
      karta foniga singib ketadi va oq to'rtburchak cheti ko'rinmaydi. */
   .media-blend {
     mix-blend-mode: multiply;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 
