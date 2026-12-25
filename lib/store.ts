@@ -50,9 +50,13 @@ export const store = {
   orders: () => readDocs<Order>("orders", "created_at desc"),
   profiles: () => readDocs<CustomerProfileRecord>("profiles", "updated_at desc"),
   settings: async (): Promise<SiteSettings> => {
-    const sql = await db();
-    const [row] = await sql`select doc from settings where id = 'site' limit 1`;
-    return normalizeSettings(row?.doc);
+    try {
+      const sql = await db();
+      const [row] = await sql`select doc from settings where id = 'site' limit 1`;
+      return normalizeSettings(row?.doc);
+    } catch {
+      return normalizeSettings(null);
+    }
   },
   saveSettings: async (next: SiteSettings) => {
     const sql = await db();

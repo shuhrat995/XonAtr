@@ -3,7 +3,7 @@ import { normalizeSettings } from "@/lib/settings";
 import { store } from "@/lib/store";
 import type { SiteSettings } from "@/lib/types";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 /** Brend sozlamalari bazadan olinadi. */
 export const siteSettings = cache(async (): Promise<SiteSettings> => {
